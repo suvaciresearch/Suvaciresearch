@@ -1,7 +1,7 @@
 ---
 // Homepage hero illustration in the visual language of an SEM micrograph:
 // irregular, widely sized powder particles turn into designed morphologies
-// (hexagonal platelets, spheres and cubes) with a narrow
+// (hexagonal platelets, spheres, cubes and nanowires) with a narrow
 // size distribution — the core idea of powder design.
 // Drawn on a canvas; with reduced motion the designed state is shown at once.
 ---
@@ -31,11 +31,11 @@
   const canvas = document.querySelector<HTMLCanvasElement>('.micrograph canvas')!;
   const ctx = canvas.getContext('2d')!;
   const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const N = 36; // vertices per outline
+  const N = 200; // vertices per outline (enough to give nanowires round ends)
   let seed = 7;
   const rnd = () => { seed = (seed * 16807) % 2147483647; return (seed - 1) / 2147483646; };
 
-  type Kind = 'hex' | 'sphere' | 'cube' | 'edge';
+  type Kind = 'hex' | 'sphere' | 'cube' | 'edge' | 'wire';
   type P = { x0: number; y0: number; x1: number; y1: number; a0: number; a1: number; r0: number; r1: number;
              start: number[]; end: number[]; kind: Kind; tone: number; delay: number };
   let parts: P[] = [], fines: { x: number; y: number; r: number; t: number }[] = [];
@@ -46,6 +46,8 @@
     if (kind === 'sphere') return 1;
     if (kind === 'hex') { const s = Math.PI / 3; const m = ((th % s) + s) % s; return Math.cos(Math.PI / 6) / Math.cos(m - Math.PI / 6); }
     if (kind === 'cube') return 0.86 / Math.max(Math.abs(Math.cos(th)), Math.abs(Math.sin(th)));
+    // nanowire: long, thin, rounded ends (high aspect ratio)
+    if (kind === 'wire') { const c = Math.abs(Math.cos(th)), s = Math.abs(Math.sin(th)); return 1 / Math.pow(Math.pow(c / 1.8, 10) + Math.pow(s / 0.12, 10), 1 / 10); }
     // platelet seen edge-on: thin rounded slab (superellipse)
     const a = 1.25, b = 0.24, n = 4, c = Math.abs(Math.cos(th)), s = Math.abs(Math.sin(th));
     return 1 / Math.pow(Math.pow(c / a, n) + Math.pow(s / b, n), 1 / n);
@@ -67,13 +69,13 @@
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     seed = 7; parts = []; fines = [];
     const cell = Math.max(78, Math.min(150, W / 11));
-    const kinds: Kind[] = ['hex', 'hex', 'sphere', 'cube', 'hex', 'sphere', 'cube'];
+    const kinds: Kind[] = ['hex', 'hex', 'sphere', 'cube', 'hex', 'sphere', 'cube', 'wire'];
     let i = 0;
     for (let y = cell * 0.55; y < H + cell * 0.3; y += cell * 0.86) {
       const row = Math.round(y / cell);
       for (let x = (row % 2) * cell * 0.5 + cell * 0.4; x < W + cell * 0.3; x += cell) {
         const kind = kinds[Math.floor(rnd() * kinds.length)]; i++;
-        const r1 = cell * (kind === 'edge' ? 0.33 : 0.3) * (0.92 + rnd() * 0.16);       // narrow distribution
+        const r1 = cell * (kind === 'wire' ? 0.42 : kind === 'edge' ? 0.33 : 0.3) * (0.92 + rnd() * 0.16);       // narrow distribution
         parts.push({
           x0: rnd() * W, y0: rnd() * H, x1: x + (rnd() - 0.5) * cell * 0.3, y1: y + (rnd() - 0.5) * cell * 0.3,
           a0: rnd() * 6.28, a1: rnd() * 6.28, r1, r0: cell * (0.12 + Math.pow(rnd(), 1.5) * 0.42),   // wide distribution
