@@ -25,8 +25,9 @@ import site from '../data/site.json';
   li + li { padding-left: 1.5rem; }
   li:last-child { border-right: 0; }
   a { display: flex; align-items: center; min-height: 88px; text-decoration: none; color: var(--ink); }
-  img { max-height: 80px; max-width: 220px; width: auto; object-fit: contain; filter: grayscale(1); opacity: .8; transition: filter .2s, opacity .2s; }
-  a:hover img, a:focus-visible img { filter: none; opacity: 1; }
+  img { height: 52px; max-width: 100%; width: auto; object-fit: contain; }
+  :global(:root[data-theme='dark']) img { background: #fff; padding: .55rem .8rem; }
+  @media (prefers-color-scheme: dark) { :global(:root:not([data-theme='light'])) img { background: #fff; padding: .55rem .8rem; } }
   .word { font-family: var(--serif); font-size: 1.5rem; line-height: 1.2; }
   a:hover .word { color: var(--cobalt); }
   .role { color: var(--muted); font-size: .92rem; }

@@ -1,0 +1,139 @@
+---
+// Cards side by side: photo, name and role. Clicking a card opens that
+// person's details in a panel under the card's row; the address gets
+// #name so the open profile can be linked to directly.
+interface Person {
+  name: string;
+  role: string;
+  photo?: { src: string; w: number; h: number };
+  initials?: string;
+  bio?: string;
+  paragraphs?: string[];
+  interests?: string;
+  links?: { label: string; href: string }[];
+}
+interface Props { people: Person[]; label: string }
+const { people, label } = Astro.props;
+const slug = (s: string) =>
+  s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/ı/g, 'i').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+const initials = (p: Person) => p.initials ?? p.name.split(/\s+/).map((w) => w[0]).join('').slice(0, 3);
+---
+<div class="pgrid" data-pgrid aria-label={label}>
+  {people.map((p) => {
+    const id = slug(p.name);
+    const text = p.paragraphs ?? (p.bio ? [p.bio] : []);
+    return (
+      <>
+        <button class="card" type="button" id={`card-${id}`} aria-expanded="false" aria-controls={`about-${id}`} data-id={id}>
+          <span class="ph">
+            {p.photo
+              ? <img src={p.photo.src} alt="" width={p.photo.w} height={p.photo.h} loading="lazy" />
+              : <span class="ini" aria-hidden="true">{initials(p)}</span>}
+          </span>
+          <span class="nm">{p.name}</span>
+          <span class="rl">{p.role}</span>
+        </button>
+        <section class="about" id={`about-${id}`} hidden aria-labelledby={`card-${id}`}>
+          <div class="about-in">
+            <div class="about-head">
+              <h3>{p.name}</h3>
+              <p class="rl">{p.role}</p>
+            </div>
+            <div class="about-body">
+              {text.map((t) => <p set:html={t} />)}
+              {p.interests && <p class="int"><span>Research interests</span>{p.interests}</p>}
+              {p.links && p.links.length > 0 && (
+                <p class="lk">{p.links.map((l) => <a class="textlink" href={l.href} target={l.href.startsWith('http') ? '_blank' : undefined} rel="noopener">{l.label}</a>)}</p>
+              )}
+            </div>
+            <button class="close" type="button" aria-label={`Close ${p.name}`}>Close</button>
+          </div>
+        </section>
+      </>
+    );
+  })}
+</div>
+
+<style>
+  .pgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 200px), 1fr)); gap: 2rem 1.75rem; align-items: start; }
+  .card { all: unset; box-sizing: border-box; cursor: pointer; display: grid; gap: .25rem; scroll-margin-top: 96px; }
+  .card:focus-visible { outline: 2px solid var(--cobalt); outline-offset: 4px; }
+  .ph { display: block; aspect-ratio: 4 / 5; overflow: hidden; background: var(--sem); margin-bottom: .75rem; position: relative; }
+  .ph img { width: 100%; height: 100%; object-fit: cover; transition: transform .5s cubic-bezier(.2,.7,.2,1); }
+  .ini { position: absolute; inset: 0; display: grid; place-items: center; color: #e9ecef; font-family: var(--serif); font-size: 2.2rem; letter-spacing: .02em; }
+  .card:hover img { transform: scale(1.04); }
+  .nm { font-family: var(--serif); font-size: 1.2rem; line-height: 1.25; color: var(--ink); }
+  .rl { color: var(--muted); font-size: .92rem; }
+  .card[aria-expanded="true"] .ph { box-shadow: 0 0 0 2px var(--cobalt); }
+  .card[aria-expanded="true"] .nm { color: var(--cobalt); }
+
+  .about { grid-column: 1 / -1; }
+  .about-in { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); gap: 1rem 3rem; border-top: 2px solid var(--cobalt); border-bottom: 1px solid var(--hair); padding: 1.8rem 0 2rem; animation: open .35s ease-out; }
+  @keyframes open { from { opacity: 0; transform: translateY(-6px); } }
+  .about h3 { font-size: 1.6rem; margin: 0 0 .2rem; }
+  .about-body p { margin: 0 0 .9rem; max-width: 68ch; color: var(--graphite); }
+  .int span { display: block; color: var(--muted); font-size: .88rem; }
+  .lk { display: flex; flex-wrap: wrap; gap: .5rem 1.5rem; }
+  .close { position: absolute; top: 1.4rem; right: 0; font: inherit; font-size: .88rem; color: var(--muted); background: none; border: 1px solid var(--hair); padding: .35rem .8rem; cursor: pointer; }
+  .close:hover { color: var(--ink); border-color: var(--ink); }
+  @media (max-width: 700px) { .about-in { grid-template-columns: 1fr; padding-top: 1.4rem; } .about-head { padding-right: 5rem; } }
+  @media (max-width: 480px) { .pgrid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.5rem 1rem; } .nm { font-size: 1.05rem; } }
+  @media (prefers-reduced-motion: reduce) { .about-in { animation: none; } .ph img { transition: none; } }
+</style>
+
+<script>
+  {
+    const grids = document.querySelectorAll<HTMLElement>('[data-pgrid]');
+    const all: { card: HTMLButtonElement; panel: HTMLElement; grid: HTMLElement }[] = [];
+    grids.forEach((grid) => {
+      grid.querySelectorAll<HTMLButtonElement>('.card').forEach((card) => {
+        const panel = document.getElementById(card.getAttribute('aria-controls')!)!;
+        all.push({ card, panel, grid });
+      });
+    });
+
+    // Put the panel right after the last card on the same row as `card`.
+    const place = (card: HTMLElement, panel: HTMLElement, grid: HTMLElement) => {
+      const cards = [...grid.querySelectorAll<HTMLElement>('.card')];
+      const top = card.offsetTop;
+      let last = card;
+      for (const c of cards) if (c.offsetTop === top) last = c;
+      last.after(panel);
+    };
+
+    const closeAll = () => all.forEach(({ card, panel }) => { card.setAttribute('aria-expanded', 'false'); panel.hidden = true; });
+
+    const open = (id: string, scroll: boolean) => {
+      const hit = all.find((x) => x.card.dataset.id === id);
+      if (!hit) return;
+      closeAll();
+      place(hit.card, hit.panel, hit.grid);
+      hit.panel.hidden = false;
+      hit.card.setAttribute('aria-expanded', 'true');
+      if (scroll) hit.card.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' });
+    };
+
+    all.forEach(({ card, panel }) => {
+      card.addEventListener('click', () => {
+        if (card.getAttribute('aria-expanded') === 'true') { closeAll(); history.replaceState(null, '', location.pathname); return; }
+        open(card.dataset.id!, false);
+        history.replaceState(null, '', '#' + card.dataset.id);
+      });
+      panel.querySelector('.close')!.addEventListener('click', () => { closeAll(); history.replaceState(null, '', location.pathname); card.focus(); });
+    });
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key !== 'Escape') return;
+      const openOne = all.find((x) => !x.panel.hidden);
+      if (openOne) { closeAll(); history.replaceState(null, '', location.pathname); openOne.card.focus(); }
+    });
+
+    let resizeTimer = 0;
+    window.addEventListener('resize', () => {
+      clearTimeout(resizeTimer);
+      resizeTimer = window.setTimeout(() => { const o = all.find((x) => !x.panel.hidden); if (o) place(o.card, o.panel, o.grid); }, 120);
+    });
+
+    if (location.hash.length > 1) open(decodeURIComponent(location.hash.slice(1)), true);
+  }
+</script>

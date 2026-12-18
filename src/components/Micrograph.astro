@@ -1,106 +1,151 @@
 ---
 // Homepage hero illustration in the visual language of an SEM micrograph:
-// randomly oriented platelets in a fine powder matrix turn and settle into an
-// aligned, textured arrangement — the idea behind templated grain growth.
-// Drawn on a canvas; with reduced motion the aligned state is shown at once.
+// irregular, widely sized powder particles turn into designed morphologies
+// (hexagonal platelets, spheres and cubes) with a narrow
+// size distribution — the core idea of powder design.
+// Drawn on a canvas; with reduced motion the designed state is shown at once.
 ---
-<figure class="micrograph">
-  <div class="frame">
-    <canvas aria-hidden="true"></canvas>
-    <button class="replay" type="button">Replay</button>
-  </div>
-  <figcaption>Illustration: platelets in a fine powder matrix align into a textured microstructure, the principle behind templated grain growth.</figcaption>
-</figure>
+<div class="micrograph" aria-hidden="true">
+  <canvas></canvas>
+  <div class="veil"></div>
+  <button class="replay" type="button" tabindex="-1">Replay</button>
+</div>
 
 <style>
-  .micrograph { margin: 0; }
-  .frame { position: relative; aspect-ratio: 5 / 4; background: var(--sem); overflow: hidden; }
+  /* Fills its positioned parent (the homepage hero) edge to edge. */
+  .micrograph { position: absolute; inset: 0; overflow: hidden; background: #16191d; }
   canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+  /* Darkens the side where the title sits so the text stays readable. */
+  .veil { position: absolute; inset: 0; pointer-events: none;
+    background: linear-gradient(90deg, rgba(22,25,29,.94) 0%, rgba(22,25,29,.82) 34%, rgba(22,25,29,.25) 62%, rgba(22,25,29,0) 80%),
+                linear-gradient(0deg, rgba(22,25,29,.6), rgba(22,25,29,0) 30%); }
+  @media (max-width: 800px) { .veil { background: linear-gradient(0deg, rgba(22,25,29,.95) 0%, rgba(22,25,29,.86) 55%, rgba(22,25,29,.55) 100%); } }
   .replay {
-    position: absolute; right: .75rem; bottom: .75rem; font: 500 .8rem var(--sans); color: #e9ecef;
-    background: rgba(0,0,0,.35); border: 1px solid rgba(255,255,255,.25); padding: .35rem .7rem; cursor: pointer;
+    position: absolute; right: 1rem; bottom: 1rem; font: 500 .78rem var(--sans); color: #c9ced5;
+    background: rgba(0,0,0,.35); border: 1px solid rgba(255,255,255,.2); padding: .3rem .65rem; cursor: pointer;
   }
-  .replay:hover { background: rgba(0,0,0,.6); }
-  figcaption { font-size: .85rem; color: var(--muted); margin-top: .7rem; max-width: 52ch; line-height: 1.45; }
+  .replay:hover { background: rgba(0,0,0,.6); color: #fff; }
 </style>
 
 <script>
   const canvas = document.querySelector<HTMLCanvasElement>('.micrograph canvas')!;
   const ctx = canvas.getContext('2d')!;
   const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  let seed = 42;
+  const N = 36; // vertices per outline
+  let seed = 7;
   const rnd = () => { seed = (seed * 16807) % 2147483647; return (seed - 1) / 2147483646; };
 
-  type Plate = { x0: number; y0: number; a0: number; x1: number; y1: number; a1: number; w: number; h: number; tone: number; delay: number };
-  type Fine = { x: number; y: number; r: number; tone: number };
-  let plates: Plate[] = [], fines: Fine[] = [], W = 0, H = 0, start = 0, raf = 0;
+  type Kind = 'hex' | 'sphere' | 'cube' | 'edge';
+  type P = { x0: number; y0: number; x1: number; y1: number; a0: number; a1: number; r0: number; r1: number;
+             start: number[]; end: number[]; kind: Kind; tone: number; delay: number };
+  let parts: P[] = [], fines: { x: number; y: number; r: number; t: number }[] = [];
+  let W = 0, H = 0, t0 = 0, raf = 0;
+
+  // radius of each designed outline as a function of angle (unit size)
+  const outline = (kind: Kind, th: number) => {
+    if (kind === 'sphere') return 1;
+    if (kind === 'hex') { const s = Math.PI / 3; const m = ((th % s) + s) % s; return Math.cos(Math.PI / 6) / Math.cos(m - Math.PI / 6); }
+    if (kind === 'cube') return 0.86 / Math.max(Math.abs(Math.cos(th)), Math.abs(Math.sin(th)));
+    // platelet seen edge-on: thin rounded slab (superellipse)
+    const a = 1.25, b = 0.24, n = 4, c = Math.abs(Math.cos(th)), s = Math.abs(Math.sin(th));
+    return 1 / Math.pow(Math.pow(c / a, n) + Math.pow(s / b, n), 1 / n);
+  };
+
+  function irregular() {
+    // smooth random blob with a few sharp facets: a milled, uncontrolled particle
+    const k = [1 + rnd() * 2, 2 + rnd() * 3, 4 + rnd() * 3].map(Math.floor), ph = k.map(() => rnd() * 6.28), am = [0.22, 0.14, 0.08].map((a) => a * (0.6 + rnd() * 0.8));
+    return Array.from({ length: N }, (_, i) => {
+      const th = (i / N) * Math.PI * 2;
+      return 0.85 + k.reduce((s, kk, j) => s + am[j] * Math.sin(kk * th + ph[j]), 0) + (rnd() - 0.5) * 0.12;
+    });
+  }
 
   function build() {
     const dpr = Math.min(window.devicePixelRatio || 1, 2);
     W = canvas.clientWidth; H = canvas.clientHeight;
     canvas.width = W * dpr; canvas.height = H * dpr;
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    seed = 42; plates = []; fines = [];
-    const unit = W / 11;
-    // final, textured arrangement: staggered rows of aligned platelets
-    const rows = Math.round(H / (unit * 0.5));
-    for (let r = 0; r < rows; r++) {
-      const y = (r + 0.5) * (H / rows);
-      const offset = (r % 2) * unit * 0.7;
-      for (let x = -unit + offset; x < W + unit; x += unit * (1.05 + rnd() * 0.9)) {
-        if (rnd() < 0.18) continue;
-        const w = unit * (0.55 + Math.pow(rnd(), 1.6) * 1.15);
-        plates.push({
-          x0: rnd() * W, y0: rnd() * H, a0: rnd() * Math.PI,
-          x1: x + (rnd() - 0.5) * unit * 0.5, y1: y + (rnd() - 0.5) * unit * 0.3, a1: (rnd() - 0.5) * 0.22,
-          w, h: w * (0.1 + rnd() * 0.08), tone: 120 + rnd() * 100, delay: rnd() * 0.35,
+    seed = 7; parts = []; fines = [];
+    const cell = Math.max(78, Math.min(150, W / 11));
+    const kinds: Kind[] = ['hex', 'hex', 'sphere', 'cube', 'hex', 'sphere', 'cube'];
+    let i = 0;
+    for (let y = cell * 0.55; y < H + cell * 0.3; y += cell * 0.86) {
+      const row = Math.round(y / cell);
+      for (let x = (row % 2) * cell * 0.5 + cell * 0.4; x < W + cell * 0.3; x += cell) {
+        const kind = kinds[Math.floor(rnd() * kinds.length)]; i++;
+        const r1 = cell * (kind === 'edge' ? 0.33 : 0.3) * (0.92 + rnd() * 0.16);       // narrow distribution
+        parts.push({
+          x0: rnd() * W, y0: rnd() * H, x1: x + (rnd() - 0.5) * cell * 0.3, y1: y + (rnd() - 0.5) * cell * 0.3,
+          a0: rnd() * 6.28, a1: rnd() * 6.28, r1, r0: cell * (0.12 + Math.pow(rnd(), 1.5) * 0.42),   // wide distribution
+          start: irregular(), end: Array.from({ length: N }, (_, j) => outline(kind, (j / N) * Math.PI * 2)),
+          kind, tone: 150 + rnd() * 60, delay: rnd() * 0.3,
         });
       }
     }
-    for (let i = 0; i < 900; i++) fines.push({ x: rnd() * W, y: rnd() * H, r: 0.5 + Math.pow(rnd(), 3) * 3.6, tone: 70 + rnd() * 110 });
-    plates.sort((a, b) => a.tone - b.tone); // darker (deeper) platelets drawn first
+    for (let j = 0; j < Math.round(W * H / 2600); j++) fines.push({ x: rnd() * W, y: rnd() * H, r: 0.6 + Math.pow(rnd(), 3) * 2.6, t: 80 + rnd() * 90 });
   }
 
   const ease = (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
 
-  function plate(p: Plate, t: number) {
+  function shape(p: P, t: number) {
     const k = ease(Math.min(1, Math.max(0, (t - p.delay) / (1 - p.delay))));
-    const x = p.x0 + (p.x1 - p.x0) * k, y = p.y0 + (p.y1 - p.y0) * k, a = p.a0 + (p.a1 - p.a0) * k;
+    const x = p.x0 + (p.x1 - p.x0) * k, y = p.y0 + (p.y1 - p.y0) * k;
+    const a = p.a0 + (p.a1 - p.a0) * k, R = p.r0 + (p.r1 - p.r0) * k;
     ctx.save(); ctx.translate(x, y); ctx.rotate(a);
-    const g = ctx.createLinearGradient(0, -p.h / 2, 0, p.h / 2);
+    ctx.beginPath();
+    for (let i = 0; i < N; i++) {
+      const th = (i / N) * Math.PI * 2;
+      const r = R * (p.start[i] + (p.end[i] - p.start[i]) * k);
+      i ? ctx.lineTo(r * Math.cos(th), r * Math.sin(th)) : ctx.moveTo(r * Math.cos(th), r * Math.sin(th));
+    }
+    ctx.closePath();
+    // secondary-electron look: lit from upper left, bright rims
+    ctx.rotate(-a);
     const c = Math.round(p.tone);
-    g.addColorStop(0, `rgb(${c + 40},${c + 42},${c + 45})`);   // bright top edge, as in SE imaging
-    g.addColorStop(0.35, `rgb(${c},${c + 2},${c + 5})`);
-    g.addColorStop(1, `rgb(${c - 55},${c - 53},${c - 50})`);
-    ctx.fillStyle = g;
-    ctx.beginPath(); ctx.roundRect(-p.w / 2, -p.h / 2, p.w, p.h, p.h * 0.35); ctx.fill();
-    ctx.strokeStyle = 'rgba(240,242,245,.55)'; ctx.lineWidth = 0.8; ctx.stroke();
+    const g = p.kind === 'sphere' && k > 0.5
+      ? ctx.createRadialGradient(-R * 0.35, -R * 0.4, R * 0.1, 0, 0, R * 1.05)
+      : ctx.createLinearGradient(-R, -R, R, R);
+    g.addColorStop(0, `rgb(${c + 55},${c + 57},${c + 60})`);
+    g.addColorStop(0.55, `rgb(${c - 10},${c - 8},${c - 5})`);
+    g.addColorStop(1, `rgb(${c - 70},${c - 68},${c - 64})`);
+    ctx.fillStyle = g; ctx.fill();
+    ctx.strokeStyle = `rgba(235,238,242,${0.35 + 0.35 * k})`; ctx.lineWidth = 1; ctx.stroke();
+    // facet line on cubes and hexagonal plates once the shape is defined
+    if (k > 0.85 && (p.kind === 'cube' || p.kind === 'hex')) {
+      ctx.rotate(a);
+      ctx.strokeStyle = 'rgba(255,255,255,.18)'; ctx.beginPath();
+      const inset = R * (p.kind === 'cube' ? 0.6 : 0.62);
+      for (let i = 0; i <= 6; i++) {
+        const th = p.kind === 'cube' ? (i % 4) * Math.PI / 2 + Math.PI / 4 : i * Math.PI / 3;
+        const rr = p.kind === 'cube' ? inset * Math.SQRT2 * 0.86 : inset;
+        i ? ctx.lineTo(rr * Math.cos(th), rr * Math.sin(th)) : ctx.moveTo(rr * Math.cos(th), rr * Math.sin(th));
+        if (p.kind === 'cube' && i === 4) break;
+      }
+      ctx.stroke();
+    }
     ctx.restore();
   }
 
   function draw(t: number) {
-    ctx.fillStyle = '#24272b'; ctx.fillRect(0, 0, W, H);
+    ctx.fillStyle = '#16191d'; ctx.fillRect(0, 0, W, H);
     for (const f of fines) {
-      ctx.fillStyle = `rgb(${f.tone},${f.tone + 2},${f.tone + 5})`;
+      ctx.globalAlpha = 1 - ease(t) * 0.85; // fines are consumed as the powder is designed
+      ctx.fillStyle = `rgb(${f.t},${f.t + 2},${f.t + 5})`;
       ctx.beginPath(); ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2); ctx.fill();
     }
-    for (const p of plates) plate(p, t);
-    // faint noise line, like a scan line
-    ctx.fillStyle = 'rgba(255,255,255,.025)';
+    ctx.globalAlpha = 1;
+    for (const p of parts) shape(p, t);
+    ctx.fillStyle = 'rgba(255,255,255,.022)';
     for (let y = 0; y < H; y += 3) ctx.fillRect(0, y, W, 1);
   }
 
   function frame(now: number) {
-    if (!start) start = now;
-    const t = Math.min(1, (now - start - 600) / 4200);
-    draw(Math.max(0, t));
+    if (!t0) t0 = now;
+    const t = Math.min(1, Math.max(0, (now - t0 - 700) / 4500));
+    draw(t);
     if (t < 1) raf = requestAnimationFrame(frame);
   }
-
-  function play() {
-    cancelAnimationFrame(raf); start = 0;
-    if (reduce) draw(1); else raf = requestAnimationFrame(frame);
-  }
+  function play() { cancelAnimationFrame(raf); t0 = 0; if (reduce) draw(1); else raf = requestAnimationFrame(frame); }
 
   build(); play();
   document.querySelector('.micrograph .replay')!.addEventListener('click', play);

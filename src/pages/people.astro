@@ -1,11 +1,14 @@
 ---
 import Layout from '../layouts/Layout.astro';
 import PageHero from '../components/PageHero.astro';
+import PersonGrid from '../components/PersonGrid.astro';
 import people from '../data/people.json';
 const { head, members } = people;
+const phd = members.filter((m) => m.role.startsWith('Ph.D'));
+const msc = members.filter((m) => m.role.startsWith('M.Sc'));
 ---
 <Layout title="People" description="Members of the Suvacı Research Group at Eskişehir Technical University.">
-  <PageHero title="People" lede="The Suvacı Research Group at the Department of Materials Science and Engineering, Eskişehir Technical University." />
+  <PageHero morph="sphere" title="People" lede="The Suvacı Research Group at the Department of Materials Science and Engineering, Eskişehir Technical University." />
 
   <section class="band">
     <div class="wrap head">
@@ -22,23 +25,16 @@ const { head, members } = people;
 
   <section class="band wash">
     <div class="wrap">
-      <div class="sec-head"><h2>Graduate students</h2><p>Current Ph.D. and M.Sc. researchers in the group. <a href="/alumni">Former members and theses</a></p></div>
-      <ul class="ruled members">
-        {members.map((m) => (
-          <li>
-            {m.photo
-              ? <img src={m.photo.src} alt={m.name} width="120" height="120" />
-              : <span class="initials" aria-hidden="true">{m.initials}</span>}
-            <div>
-              <h3>{m.name}</h3>
-              <p class="role">{m.role}</p>
-              <p>{m.bio}</p>
-              <p class="interests"><span>Research interests</span>{m.interests}</p>
-              <p class="links">{m.links.map((l) => <a class="textlink" href={l.href} target="_blank" rel="noopener">{l.label}</a>)}</p>
-            </div>
-          </li>
-        ))}
-      </ul>
+      <div class="sec-head"><h2>Ph.D. students</h2><p>Select a name to read more.</p></div>
+      <PersonGrid people={phd} label="Ph.D. students" />
+    </div>
+  </section>
+
+  <section class="band">
+    <div class="wrap">
+      <div class="sec-head"><h2>M.Sc. students</h2><p>Select a name to read more.</p></div>
+      <PersonGrid people={msc} label="M.Sc. students" />
+      <p class="alumni-link"><a class="textlink" href="/alumni">Former members and theses</a></p>
     </div>
   </section>
 </Layout>
@@ -49,12 +45,5 @@ const { head, members } = people;
   .head h2 { margin-bottom: .3rem; }
   .links { display: flex; flex-wrap: wrap; gap: .6rem 1.6rem; margin-top: 1.4rem; }
   @media (max-width: 800px) { .head { grid-template-columns: 1fr; } .head img { max-width: 320px; } }
-  .members li { display: grid; grid-template-columns: 120px minmax(0, 1fr); gap: 2rem; padding: 2.2rem 0; }
-  .members img, .initials { width: 120px; height: 120px; object-fit: cover; }
-  .initials { display: grid; place-items: center; background: var(--sem); color: #e9ecef; font-family: var(--serif); font-size: 1.8rem; }
-  .members h3 { font-size: 1.5rem; }
-  .role { color: var(--cobalt); margin: .1rem 0 .9rem; }
-  .members p { max-width: 66ch; }
-  .interests span { display: block; color: var(--muted); font-size: .9rem; }
-  @media (max-width: 600px) { .members li { grid-template-columns: 1fr; gap: 1rem; } .members img, .initials { width: 96px; height: 96px; } }
+  .alumni-link { margin-top: 2.5rem; }
 </style>

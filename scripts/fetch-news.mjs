@@ -13,9 +13,53 @@ const parser = new XMLParser({ ignoreAttributes: false });
 const text = (v) => (typeof v === 'object' && v !== null ? v['#text'] ?? '' : v ?? '').toString().trim();
 const strip = (s) => s.replace(/<[^>]+>/g, '').replace(/&#8217;/g, '’').replace(/&amp;/g, '&').replace(/&#8211;/g, '–').trim();
 
+// The European Ceramic Society has no RSS feed, so its news page and
+// conferences calendar are read from the HTML (cards with class "NewsSummary").
+const ent = (s) => s.replace(/<[^>]+>/g, '').replace(/&amp;/g, '&').replace(/&#39;|&#039;|&rsquo;/g, '’').replace(/&quot;/g, '"').replace(/&ndash;/g, '–').replace(/&nbsp;/g, ' ').replace(/\s+/g, ' ').trim();
+function ecersCards(html) {
+  return html.split(/<div class="NewsSummary(?:\s[^"]*)?">/).slice(1).map((p) => {
+    const t = p.match(/<h5[^>]*>([\s\S]*?)<\/h5>/);
+    const d = p.match(/NewsSummaryPostdate[^>]*>([\s\S]*?)<\/div>/);
+    const l = p.match(/href="([^"]*\/news\/[^"]+)"/);
+    return { title: t ? ent(t[1]) : '', date: d ? ent(d[1]) : '', link: l ? new URL(l[1].replace(/&amp;/g, '&'), 'https://ecers.org').href : '' };
+  }).filter((c) => c.title && c.link);
+}
+async function getText(url) {
+  const res = await fetch(url, { headers: { 'user-agent': 'suvaciresearch.com news bot' }, signal: AbortSignal.timeout(20000) });
+  if (!res.ok) throw new Error(`HTTP ${res.status}`);
+  return res.text();
+}
+async function ecersNews() {
+  const y = new Date().getFullYear();
+  for (const path of [`/en/ec/news-${y}`, `/news-${y}`, `/en/ec/news-${y - 1}`, `/news-${y - 1}`]) {
+    try {
+      const items = ecersCards(await getText('https://ecers.org' + path)).filter((c) => c.date);
+      if (items.length) return items.slice(0, 5).map((c) => ({ title: c.title, link: c.link, date: new Date(c.date).toISOString() }));
+    } catch {}
+  }
+  throw new Error('no news page found');
+}
+async function ecersEvents() {
+  const now = new Date(); const thisMonth = now.getFullYear() * 12 + now.getMonth();
+  const seen = new Set();
+  const items = ecersCards(await getText('https://ecers.org/en/ec/conferences-calendar')).map((c) => {
+    const m = c.title.match(/^(\d{2})\/(\d{2})\s*-\s*(.+)$/);
+    if (!m) return null;
+    const month = +m[1] - 1, year = 2000 + +m[2];
+    return { title: m[3].trim(), link: c.link, date: new Date(Date.UTC(year, month, 1)).toISOString(), when: 'month', key: year * 12 + month };
+  }).filter((c) => c && c.key >= thisMonth && !seen.has(c.title) && seen.add(c.title));
+  if (!items.length) throw new Error('no events found');
+  return items.sort((a, b) => a.key - b.key).slice(0, 5).map(({ key, ...c }) => c);
+}
+
 const sources = {};
 for (const src of site.newsSources) {
   try {
+    if (src.type === 'ecers-news' || src.type === 'ecers-events') {
+      sources[src.id] = src.type === 'ecers-news' ? await ecersNews() : await ecersEvents();
+      console.log(`${src.id}: ${sources[src.id].length} items`);
+      continue;
+    }
     const res = await fetch(src.url, { headers: { 'user-agent': 'suvaciresearch.com news bot' }, signal: AbortSignal.timeout(20000) });
     if (!res.ok) throw new Error(`HTTP ${res.status}`);
     const xml = parser.parse(await res.text());

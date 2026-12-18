@@ -1,4 +1,5 @@
 ---
+import PersonGrid from '../components/PersonGrid.astro';
 import Layout from '../layouts/Layout.astro';
 import PageHero from '../components/PageHero.astro';
 import alumni from '../data/alumni.json';
@@ -8,7 +9,7 @@ const groups = [
 ];
 ---
 <Layout title="Alumni" description="Graduates and former researchers of the Suvacı Research Group, with their Ph.D. and M.Sc. theses.">
-  <PageHero title="Alumni" lede="Graduates and former researchers of the group, and the theses completed here since 2004." kicker="People" />
+  <PageHero morph="coreshell" title="Alumni" lede="Graduates and former researchers of the group, and the theses completed here since 2004." kicker="People" />
 
   {alumni.photos.length > 0 && (
     <div class="wrap photos">
@@ -37,20 +38,8 @@ const groups = [
 
   <section class="band wash">
     <div class="wrap">
-      <div class="sec-head"><h2>Recent researchers</h2><p>Members who have recently moved on from the group.</p></div>
-      <ul class="ruled former">
-        {alumni.former.map((f) => (
-          <li>
-            {f.photo && <img src={f.photo.src} alt={f.name} width={f.photo.w} height={f.photo.h} loading="lazy" />}
-            <div>
-              <h3>{f.name}</h3>
-              <p class="role">{f.role}</p>
-              {f.paragraphs.map((p) => <p set:html={p} />)}
-              <p class="links">{f.links.map((l) => <a class="textlink" href={l.href} target="_blank" rel="noopener">{l.label}</a>)}</p>
-            </div>
-          </li>
-        ))}
-      </ul>
+      <div class="sec-head"><h2>Recent researchers</h2><p>Members who have recently moved on from the group. Select a name to read more.</p></div>
+      <PersonGrid people={alumni.former} label="Recent researchers" />
     </div>
   </section>
 
@@ -69,17 +58,12 @@ const groups = [
   .year { font-family: var(--serif); font-size: 1.5rem; color: var(--cobalt); line-height: 1.2; }
   .title { font-family: var(--serif); font-size: 1.2rem; font-style: italic; line-height: 1.45; color: var(--ink); margin: 0 0 .3rem; max-width: 70ch; }
   .who { color: var(--muted); margin: 0; }
-  .former li { display: grid; grid-template-columns: 160px minmax(0, 1fr); gap: 2rem; padding: 2.2rem 0; }
-  .former img { width: 160px; aspect-ratio: 3/4; object-fit: cover; }
-  .former h3 { font-size: 1.5rem; }
   .role { color: var(--cobalt); margin: .1rem 0 .9rem; }
-  .former p { max-width: 68ch; color: var(--graphite); }
   .links { display: flex; gap: 1.4rem; flex-wrap: wrap; }
   .bsc { list-style: none; margin: 0; padding: 0; columns: 4 200px; column-gap: 2.5rem; border-top: 1px solid var(--ink); padding-top: 1rem; }
   .bsc li { break-inside: avoid; padding: .45rem 0; border-bottom: 1px solid var(--hair); display: flex; justify-content: space-between; gap: 1rem; }
   .bsc span { color: var(--muted); }
   @media (max-width: 640px) {
     .theses li { grid-template-columns: 1fr; }
-    .former li { grid-template-columns: 1fr; gap: 1rem; } .former img { width: 130px; }
-  }
+    }
 </style>

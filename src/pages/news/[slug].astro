@@ -17,7 +17,7 @@ const text = n.paragraphs[0].replace(/<[^>]+>/g, '').slice(0, 160);
     </div>
     {n.images.length > 0 && (
       <div class="gallery">
-        {n.images.map((im) => <a href={im.src} target="_blank" rel="noopener"><img src={im.src} alt="" width={im.w} height={im.h} loading="lazy" /></a>)}
+        {n.images.map((im) => <a href={im.src} target="_blank" rel="noopener"><img src={im.src} alt={(im as any).alt ?? ""} width={im.w} height={im.h} loading="lazy" style={(im as any).pos ? `object-position:${(im as any).pos}` : undefined} /></a>)}
       </div>
     )}
   </article>

@@ -7,13 +7,24 @@ const types = [
   { id: 'Proceedings', label: 'Conference contributions', one: 'Conference contribution' },
   { id: 'Patents', label: 'Patents', one: 'Patent' },
 ];
-const lists = pubs.lists as Record<string, { text: string; year: number | null; link: string | null }[]>;
+const lists = pubs.lists as Record<string, { text: string; year: number | null; link?: string | null; place?: string }[]>;
 const all = types.flatMap((t) => lists[t.id].map((p) => ({ ...p, type: t.id })));
-const years = [...new Set(all.map((p) => p.year).filter(Boolean))].sort((a, b) => b! - a!);
-const byYear = years.map((y) => ({ year: y, items: all.filter((p) => p.year === y) }));
+const sorted = [...all].sort((a, b) => (b.year ?? 0) - (a.year ?? 0));
+const bucketOf = (y: number) => (y < 2000 ? 1995 : Math.floor(y / 5) * 5);
+const starts = [...new Set(sorted.map((p) => bucketOf(p.year!)))];
+const periods = (items: typeof sorted) => [...new Set(items.map((p) => bucketOf(p.year!)))].map((s) => {
+  const its = items.filter((p) => bucketOf(p.year!) === s);
+  const ys = its.map((p) => p.year!);
+  return { year: `${Math.min(...ys)}–${Math.max(...ys)}`, items: its };
+});
+const icons: Record<string, string> = {
+  Articles: '<rect x="14" y="8" width="36" height="48" rx="1"/><path d="M21 18h22M21 25h22M21 32h22M21 39h14"/>',
+  Proceedings: '<rect x="8" y="10" width="48" height="30" rx="1"/><path d="M14 18h20M14 24h28M14 30h16"/><path d="M24 40 18 54M40 40l6 14M32 40v8"/>',
+  Patents: '<circle cx="32" cy="26" r="13"/><path d="M27 37.5 22 56l10-6 10 6-5-18.5"/><path d="m26.5 26 4 4 7-8"/>',
+};
 ---
 <Layout title="Publications" description="Journal articles, conference contributions and patents of the Suvacı Research Group.">
-  <PageHero title="Publications" lede="The complete, current list of the group's work is kept in the databases below. The archive on this page covers journal articles, conference contributions and patents up to 2016." />
+  <PageHero morph="cube" title="Publications" lede="The complete, current list of the group's work is kept in the databases below. Selected journal articles, conference contributions and patents are listed on this page." />
 
   <section class="band dbs-band">
     <div class="wrap dbs">
@@ -25,54 +36,73 @@ const byYear = years.map((y) => ({ year: y, items: all.filter((p) => p.year === 
 
   <section class="band">
     <div class="wrap">
-      <div class="tools">
-        <div class="filters" role="group" aria-label="Show">
-          <button type="button" data-type="all" aria-pressed="true">All <span>{all.length}</span></button>
-          {types.map((t) => <button type="button" data-type={t.id} aria-pressed="false">{t.label} <span>{lists[t.id].length}</span></button>)}
-        </div>
-        <label class="search"><span class="visually-hidden">Search publications</span><input type="search" placeholder="Search by author, title or journal" /></label>
-      </div>
-      <p class="empty" hidden>Nothing matches this search. Try an author's surname or a material, such as ZnO.</p>
-      {byYear.map((g) => (
-        <section class="year">
-          <h2>{g.year}</h2>
-          <ol>
-            {g.items.map((p) => (
-              <li data-type={p.type}>
-                <p>{p.text}</p>
-                <p class="meta">{types.find((t) => t.id === p.type)!.one}{p.link && <> · <a href={p.link} target="_blank" rel="noopener">Read the article</a></>}</p>
+      <label class="search"><span class="visually-hidden">Search publications</span><input type="search" placeholder="Search all titles, e.g. ZnO or hydrothermal" /></label>
+
+      <div class="results" hidden>
+        <p class="rcount"></p>
+        <ol>
+          {sorted.map((p) => (
+            <li data-type={p.type}>
+                <span class="py">{p.year}</span>
+                <span class="t" title={p.text}>{p.link ? <a href={p.link} target="_blank" rel="noopener">{p.text}</a> : p.text}</span>
+                <span class="k">{p.type === 'Proceedings' ? p.place : types.find((t) => t.id === p.type)!.one}</span>
               </li>
-            ))}
-          </ol>
-        </section>
-      ))}
+          ))}
+        </ol>
+      </div>
+
+      <div class="rv-grid cats" data-reveal>
+        {types.map((t) => {
+          const items = sorted.filter((p) => p.type === t.id);
+          const ys = items.map((p) => p.year!);
+          const id = t.id.toLowerCase();
+          return (
+            <>
+              <button class="rv-card" type="button" aria-expanded="false" aria-controls={`p-${id}`} data-id={id}>
+                <svg class="rv-icon" viewBox="0 0 64 64" aria-hidden="true" set:html={icons[t.id]} />
+                <span class="rv-name">{t.label}</span>
+                <span class="rv-meta"><span><b>{items.length}</b> · {Math.min(...ys)}–{Math.max(...ys)}</span><i>Show</i></span>
+              </button>
+              <section class="rv-panel" id={`p-${id}`} hidden>
+                <h3>{t.label}</h3>
+                {periods(items).map((g, i) => (
+                  <details class="year" open={i === 0}>
+                    <summary><span class="y">{g.year}</span><span class="count">{g.items.length}</span></summary>
+                    <ol>
+                      {g.items.map((p) => (
+                        <li data-type={p.type}>
+                        <span class="py">{p.year}</span>
+                        <span class="t" title={p.text}>{p.link ? <a href={p.link} target="_blank" rel="noopener">{p.text}</a> : p.text}</span>
+                        <span class="k">{p.type === 'Proceedings' ? p.place : types.find((t) => t.id === p.type)!.one}</span>
+                      </li>
+                      ))}
+                    </ol>
+                  </details>
+                ))}
+                <button class="rv-close" type="button">Close</button>
+              </section>
+            </>
+          );
+        })}
+      </div>
     </div>
   </section>
 </Layout>
 
 <script>
-  const buttons = document.querySelectorAll<HTMLButtonElement>('.filters button');
+  import '../scripts/reveal';
   const input = document.querySelector<HTMLInputElement>('.search input')!;
-  let type = 'all';
-  function apply() {
+  const results = document.querySelector<HTMLElement>('.results')!;
+  const cats = document.querySelector<HTMLElement>('.cats')!;
+  const count = results.querySelector<HTMLElement>('.rcount')!;
+  input.addEventListener('input', () => {
     const q = input.value.trim().toLocaleLowerCase('tr');
-    let shown = 0;
-    document.querySelectorAll<HTMLElement>('.year').forEach((y) => {
-      let n = 0;
-      y.querySelectorAll<HTMLElement>('li').forEach((li) => {
-        const ok = (type === 'all' || li.dataset.type === type) && (!q || li.textContent!.toLocaleLowerCase('tr').includes(q));
-        li.hidden = !ok; if (ok) n++;
-      });
-      y.hidden = n === 0; shown += n;
-    });
-    document.querySelector<HTMLElement>('.empty')!.hidden = shown > 0;
-  }
-  buttons.forEach((b) => b.addEventListener('click', () => {
-    type = b.dataset.type!;
-    buttons.forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
-    apply();
-  }));
-  input.addEventListener('input', apply);
+    results.hidden = !q; cats.hidden = !!q;
+    if (!q) return;
+    let n = 0;
+    results.querySelectorAll<HTMLElement>('li').forEach((li) => { const ok = li.textContent!.toLocaleLowerCase('tr').includes(q); li.hidden = !ok; if (ok) n++; });
+    count.textContent = n ? `${n} ${n === 1 ? 'result' : 'results'}` : 'Nothing matches this search. Try a material or method, such as ZnO or hydrothermal.';
+  });
 </script>
 
 <style>
@@ -86,19 +116,35 @@ const byYear = years.map((y) => ({ year: y, items: all.filter((p) => p.year === 
   .desc { color: var(--muted); font-size: .95rem; }
   @media (max-width: 760px) { .dbs { grid-template-columns: 1fr; } .dbs a, .dbs a + a { padding: 1.2rem 0; border-right: 0; border-bottom: 1px solid var(--hair); } }
 
-  .tools { display: flex; flex-wrap: wrap; gap: 1rem 2rem; justify-content: space-between; align-items: center; padding-bottom: 1.5rem; margin-bottom: 1rem; border-bottom: 1px solid var(--ink); }
-  .filters { display: flex; flex-wrap: wrap; gap: .4rem; }
-  .filters button { font: 500 .93rem var(--sans); padding: .5rem .9rem; border: 1px solid var(--hair); background: #fff; color: var(--graphite); cursor: pointer; }
-  .filters button span { color: var(--muted); }
-  .filters button[aria-pressed='true'] { border-color: var(--ink); color: var(--ink); box-shadow: inset 0 -2px 0 var(--cobalt); }
   .search input { font: inherit; width: min(100%, 24rem); min-width: 16rem; padding: .55rem .8rem; border: 1px solid var(--hair); }
   .search input:focus { border-color: var(--ink); outline: none; }
-  .empty { color: var(--muted); }
-  .year { display: grid; grid-template-columns: 7rem minmax(0, 1fr); gap: 1rem 2rem; padding: 1.8rem 0; border-bottom: 1px solid var(--hair); }
-  .year h2 { font-size: 1.9rem; color: var(--cobalt); position: sticky; top: 90px; align-self: start; }
-  ol { list-style: none; margin: 0; padding: 0; }
-  ol li + li { margin-top: 1.3rem; }
-  li p { margin: 0; max-width: 78ch; }
-  .meta { color: var(--muted); font-size: .9rem; margin-top: .25rem; }
-  @media (max-width: 640px) { .year { grid-template-columns: 1fr; } .year h2 { position: static; } }
+  .search { display: block; margin-bottom: 1.6rem; }
+  .search input { width: 100%; font: inherit; font-size: 1rem; padding: .8rem 1rem; border: 1px solid var(--hair); border-bottom: 1px solid var(--ink); background: var(--card); color: var(--ink); }
+  .search input:focus { outline: none; border-color: var(--cobalt); }
+  .rcount { color: var(--muted); margin: 0 0 .5rem; }
+  .results ol { padding-left: 0; border-top: 1px solid var(--ink); padding-top: .5rem; }
+  .rv-panel .year:first-of-type { border-top: 1px solid var(--hair); margin-top: .8rem; }
+  .year[hidden], li[hidden] { display: none; }
+  .year { border-bottom: 1px solid var(--hair); }
+  summary { display: flex; align-items: baseline; gap: 1.5rem; padding: .9rem 0; cursor: pointer; list-style: none; }
+  summary::-webkit-details-marker { display: none; }
+  summary::after { content: '+'; margin-left: auto; color: var(--muted); font-size: 1.2rem; line-height: 1; }
+  .year[open] summary::after { content: '−'; }
+  .y { font-family: var(--serif); font-size: 1.5rem; color: var(--cobalt); min-width: 8rem; font-variant-numeric: lining-nums; }
+  .count { color: var(--muted); font-size: .92rem; }
+  summary:hover .count { color: var(--ink); }
+  ol { list-style: none; margin: 0 0 1rem; padding: 0 0 0 9.5rem; }
+  .results ol { padding-left: 0; }
+  li { display: grid; grid-template-columns: 3rem minmax(0, 1fr) auto; gap: 1.5rem; padding: .45rem 0; font-size: .95rem; }
+  .py { color: var(--muted); font-size: .85rem; font-variant-numeric: tabular-nums; }
+  .t { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .t a { color: var(--ink); text-decoration: none; }
+  .t a:hover { color: var(--cobalt); text-decoration: underline; }
+  .k { color: var(--muted); font-size: .85rem; white-space: nowrap; max-width: 16rem; overflow: hidden; text-overflow: ellipsis; }
+  @media (max-width: 640px) {
+    ol { padding-left: 0; }
+    li { grid-template-columns: 3rem minmax(0, 1fr); gap: 0 .5rem; }
+    .k { grid-column: 2; }
+    .t { white-space: normal; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+  }
 </style>

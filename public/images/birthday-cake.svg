@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 400" width="600" height="400">
+  <rect width="600" height="400" fill="#f3f4f6"/>
+  <g fill="none" stroke="#16191d" stroke-width="2" stroke-linejoin="round" stroke-linecap="round">
+    <!-- plate -->
+    <path d="M168 312 H432"/>
+    <path d="M196 322 H404" stroke="#c9ced5"/>
+    <!-- lower tier -->
+    <rect x="196" y="236" width="208" height="76" rx="6" fill="#fff"/>
+    <!-- upper tier -->
+    <rect x="232" y="184" width="136" height="52" rx="6" fill="#fff"/>
+    <!-- icing line -->
+    <path d="M196 256 q13 10 26 0 t26 0 t26 0 t26 0 t26 0 t26 0 t26 0 t26 0" stroke="#2f45c5"/>
+    <!-- candles -->
+    <path d="M268 184 V148 M300 184 V140 M332 184 V148"/>
+  </g>
+  <!-- flames -->
+  <g fill="#2f45c5">
+    <path d="M268 124 c6 8 7 13 0 18 c-7 -5 -6 -10 0 -18 z"/>
+    <path d="M300 116 c6 8 7 13 0 18 c-7 -5 -6 -10 0 -18 z"/>
+    <path d="M332 124 c6 8 7 13 0 18 c-7 -5 -6 -10 0 -18 z"/>
+  </g>
+  <!-- decorations: a hexagon, a sphere and a cube, the group's three shapes -->
+  <g fill="none" stroke="#16191d" stroke-width="1.6" stroke-linejoin="round">
+    <path d="M248 282 l8 -4.6 l8 4.6 v9.2 l-8 4.6 l-8 -4.6 z"/>
+    <circle cx="300" cy="287" r="8"/>
+    <path d="M338 281 h12 v12 h-12 z M338 281 l5 -4 h12 l-5 4 M350 293 l5 -4 v-12"/>
+  </g>
+</svg>

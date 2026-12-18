@@ -4,13 +4,13 @@
   {
    "tag": "Powder Synthesis",
    "title": "Shape- and size-controlled particles",
-   "text": "Design of particle morphology through molten salt, hydrothermal and solvothermal synthesis, including plate-shaped ZnO, TiO₂, SnO₂ nanopowders and NaNbO₃ / SrTiO₃ electroceramic powders.",
+   "text": "Design of particle morphology through molten salt, hydrothermal and solvothermal synthesis, including plate-shaped ZnO, TiO₂, SnO₂ nanopowders and BaTiO₃, NaNbO₃ and SrTiO₃ electroceramic powders.",
    "glyph": "shapes"
   },
   {
    "tag": "Electroceramics",
    "title": "Lead-free piezoelectric ceramics",
-   "text": "Alkali niobate (KNN-based) piezoceramics, single-crystal piezoceramics for biomedical applications and lead-free piezoelectric materials for nanogenerators in wearable electronics.",
+   "text": "Barium titanate (BaTiO₃) and alkali niobate (KNN-based) lead-free piezoceramics, single-crystal piezoceramics for biomedical applications and lead-free piezoelectric materials for nanogenerators in wearable electronics.",
    "glyph": "cube"
   },
   {
@@ -53,6 +53,80 @@
    "tag": "TÜBİTAK 2209-B",
    "title": "Undergraduate industrial research projects",
    "text": "Upgrading low-cost zinc oxide to pharmaceutical and cosmetic purity; environmentally friendly powder sunscreens with plate-structured ZnO."
+  }
+ ],
+ "facilities": [
+  {
+   "group": "Synthesis and processing",
+   "items": [
+    [
+     "Hydrothermal synthesis",
+     "Shape- and size-controlled particles from aqueous solution"
+    ],
+    [
+     "Furnaces",
+     "Calcination, molten salt synthesis and sintering"
+    ]
+   ]
+  },
+  {
+   "group": "Characterization",
+   "items": [
+    [
+     "X-ray diffraction (XRD)",
+     "Phase identification and crystal structure"
+    ],
+    [
+     "Thermal analysis (TG–DTA)",
+     "Mass change and thermal events on heating"
+    ],
+    [
+     "Malvern Zetasizer",
+     "Zeta potential and particle size in suspension"
+    ],
+    [
+     "UV–Vis spectroscopy",
+     "Optical absorption and band gap"
+    ],
+    [
+     "FTIR spectroscopy",
+     "Surface chemistry and functional groups"
+    ],
+    [
+     "Optical microscopy",
+     "Microstructure and particle morphology"
+    ]
+   ]
+  },
+  {
+   "group": "Electroceramic testing",
+   "items": [
+    [
+     "Poling setup",
+     "Polarization of piezoelectric ceramics"
+    ],
+    [
+     "d₃₃ meter",
+     "Piezoelectric charge coefficient"
+    ],
+    [
+     "LCR meter",
+     "Capacitance, dielectric constant and loss"
+    ]
+   ]
+  },
+  {
+   "group": "At the university",
+   "items": [
+    [
+     "Scanning electron microscopy (SEM)",
+     "Particle shape, size and microstructure"
+    ],
+    [
+     "BET surface area",
+     "Specific surface area of powders"
+    ]
+   ]
   }
  ]
 }

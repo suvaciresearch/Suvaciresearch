@@ -45,39 +45,64 @@
   "email": "esuvaci@eskisehir.edu.tr",
   "phone": "+90 222 323 82 76",
   "phoneHref": "tel:+902223238276",
-  "mapEmbed": "https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d393.7741234207!2d30.535947117753054!3d39.815735820334005!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x14cc3fd105571ded%3A0x1d184dc2320e2ded!2sMalzeme%20Bilimi%20Ve%20M%C3%BChendisli%C4%9Fi%20Fak%C3%BCltesi!5e1!3m2!1sen!2str!4v1769683166354!5m2!1sen!2str",
-  "mapLink": "https://www.google.com/maps/search/?api=1&query=Malzeme+Bilimi+ve+M%C3%BChendisli%C4%9Fi+Fak%C3%BCltesi+Eski%C5%9Fehir"
+  "mapLink": "https://www.google.com/maps/search/?api=1&query=Malzeme+Bilimi+ve+M%C3%BChendisli%C4%9Fi+Fak%C3%BCltesi+Eski%C5%9Fehir",
+  "coords": [
+   39.815736,
+   30.535947
+  ],
+  "directions": "https://www.google.com/maps/dir/?api=1&destination=39.815736,30.535947"
  },
  "newsSources": [
+  {
+   "id": "ecers-events",
+   "type": "ecers-events",
+   "label": "Conferences & events",
+   "name": "European Ceramic Society",
+   "url": "https://ecers.org/en/ec/conferences-calendar",
+   "home": "https://ecers.org/en/ec/conferences-calendar"
+  },
+  {
+   "id": "ecers-news",
+   "type": "ecers-news",
+   "label": "Ceramics community news",
+   "name": "European Ceramic Society",
+   "url": "https://ecers.org/en/ec/news-2026",
+   "home": "https://ecers.org"
+  },
   {
    "id": "pm",
    "label": "Powder Technology",
    "name": "Powder Metallurgy Review",
-   "url": "https://www.pm-review.com/feed/"
+   "url": "https://www.pm-review.com/feed/",
+   "home": "https://www.pm-review.com"
   },
   {
    "id": "nano",
    "label": "Nanotechnology",
    "name": "Nanowerk",
-   "url": "https://www.nanowerk.com/nwfeedcomplete.xml"
+   "url": "https://www.nanowerk.com/nwfeedcomplete.xml",
+   "home": "https://www.nanowerk.com"
   },
   {
    "id": "mat",
    "label": "Advanced Materials & Ceramics",
    "name": "AZoM",
-   "url": "https://www.azom.com/rss/news.aspx"
+   "url": "https://www.azom.com/rss/news.aspx",
+   "home": "https://www.azom.com"
   },
   {
    "id": "bat",
    "label": "Batteries & Energy Materials",
    "name": "Batteries News",
-   "url": "https://www.batteriesnews.com/feed/"
+   "url": "https://www.batteriesnews.com/feed/",
+   "home": "https://www.batteriesnews.com"
   },
   {
    "id": "phys",
    "label": "Nanoscience Research",
    "name": "Phys.org",
-   "url": "https://phys.org/rss-feed/nanotech-news/"
+   "url": "https://phys.org/rss-feed/nanotech-news/",
+   "home": "https://phys.org"
   }
  ],
  "partners": [
@@ -85,19 +110,19 @@
    "name": "Eskişehir Technical University",
    "role": "Host institution",
    "href": "https://www.eskisehir.edu.tr",
-   "logo": null
+   "logo": "/images/partners/estu.png"
   },
   {
    "name": "TÜBİTAK",
    "role": "Research funding",
    "href": "https://www.tubitak.gov.tr",
-   "logo": null
+   "logo": "/images/partners/tubitak.png"
   },
   {
    "name": "ENTEKNO Materials",
    "role": "Industry partner",
    "href": "https://www.enteknomaterials.com",
-   "logo": null
+   "logo": "/images/partners/entekno.png"
   }
  ]
 }

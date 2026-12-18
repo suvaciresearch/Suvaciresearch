@@ -9,7 +9,12 @@ const active = (href: string) => path === href || path.startsWith(href + '/') ||
       <img src="/images/logo-96.png" alt="" width="40" height="40" />
       <span>Suvacı Research Group</span>
     </a>
-    <button class="toggle" type="button" aria-expanded="false" aria-controls="main-nav">Menu</button>
+    <div class="tools">
+      <button class="theme" type="button" aria-label="Switch between light and dark mode" title="Light or dark mode">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle class="sun" cx="12" cy="12" r="4.2" /><g class="rays"><path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M5.3 18.7l1.6-1.6M17.1 6.9l1.6-1.6" /></g><path class="moon" d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z" /></svg>
+      </button>
+      <button class="toggle" type="button" aria-expanded="false" aria-controls="main-nav">Menu</button>
+    </div>
     <nav id="main-nav" aria-label="Main">
       <ul>
         {site.nav.map((n) => <li><a href={n.href} aria-current={active(n.href) ? 'page' : undefined}>{n.label}</a></li>)}
@@ -19,6 +24,15 @@ const active = (href: string) => path === href || path.startsWith(href + '/') ||
 </header>
 
 <script>
+  {
+    const root = document.documentElement;
+    const isDark = () => root.dataset.theme ? root.dataset.theme === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches;
+    document.querySelector('.site-header .theme')!.addEventListener('click', () => {
+      const next = isDark() ? 'light' : 'dark';
+      root.dataset.theme = next;
+      try { localStorage.setItem('theme', next); } catch {}
+    });
+  }
   const btn = document.querySelector<HTMLButtonElement>('.site-header .toggle')!;
   btn.addEventListener('click', () => {
     const open = btn.getAttribute('aria-expanded') === 'true';
@@ -28,17 +42,28 @@ const active = (href: string) => path === href || path.startsWith(href + '/') ||
 </script>
 
 <style>
-  .site-header { position: sticky; top: 0; z-index: 40; background: rgba(255,255,255,.94); backdrop-filter: blur(8px); border-bottom: 1px solid var(--hair); }
+  .site-header { position: sticky; top: 0; z-index: 40; background: var(--header); backdrop-filter: blur(8px); border-bottom: 1px solid var(--hair); }
   .bar { display: flex; align-items: center; justify-content: space-between; gap: 1.5rem; min-height: 68px; }
   .brand { display: flex; align-items: center; gap: .7rem; text-decoration: none; color: var(--ink); font-family: var(--serif); font-size: 1.2rem; white-space: nowrap; }
   ul { list-style: none; margin: 0; padding: 0; display: flex; gap: 1.6rem; }
   ul a { color: var(--graphite); text-decoration: none; font-size: .95rem; padding: .4rem 0; border-bottom: 1px solid transparent; }
   ul a:hover { color: var(--ink); border-bottom-color: var(--hair); }
   ul a[aria-current] { color: var(--cobalt); border-bottom-color: var(--cobalt); }
+  .tools { display: flex; align-items: center; gap: .6rem; order: 3; }
+  .theme { display: grid; place-items: center; width: 38px; height: 38px; background: none; border: 1px solid var(--hair); color: var(--graphite); cursor: pointer; padding: 0; }
+  .theme:hover { color: var(--ink); border-color: var(--graphite); }
+  .theme svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+  .theme .moon { display: none; }
+  :global(:root[data-theme='dark']) .theme .moon { display: block; }
+  :global(:root[data-theme='dark']) .theme .sun, :global(:root[data-theme='dark']) .theme .rays { display: none; }
+  @media (prefers-color-scheme: dark) {
+    :global(:root:not([data-theme='light'])) .theme .moon { display: block; }
+    :global(:root:not([data-theme='light'])) .theme .sun, :global(:root:not([data-theme='light'])) .theme .rays { display: none; }
+  }
   .toggle { display: none; font: 500 .95rem var(--sans); background: none; border: 1px solid var(--hair); padding: .5rem .9rem; cursor: pointer; color: var(--ink); }
   @media (max-width: 980px) {
     .toggle { display: block; }
-    nav { display: none; position: absolute; left: 0; right: 0; top: 68px; background: #fff; border-bottom: 1px solid var(--ink); }
+    nav { display: none; position: absolute; left: 0; right: 0; top: 68px; background: var(--paper); border-bottom: 1px solid var(--ink); }
     .toggle[aria-expanded='true'] { border-color: var(--ink); }
     .toggle[aria-expanded='true'] + nav { display: block; }
     ul { flex-direction: column; gap: 0; padding: .5rem var(--gutter) 1.2rem; }

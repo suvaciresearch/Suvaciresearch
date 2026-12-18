@@ -14,17 +14,15 @@ const head = people.head;
 ---
 <Layout>
   <section class="hero">
-    <div class="wrap hero-grid">
-      <div class="hero-text">
-        <span class="kicker">Eskişehir Technical University</span>
-        <h1>Suvacı Research Group</h1>
-        <p class="lede">Powder technology and powder design. We tailor particle size, shape and surface chemistry to engineer powders for advanced ceramics and functional materials.</p>
-        <div class="actions">
-          <a class="button solid" href="/research">Explore our research</a>
-          <a class="button" href="/people">Meet the group</a>
-        </div>
+    <Micrograph />
+    <div class="wrap hero-in">
+      <span class="kicker">Eskişehir Technical University</span>
+      <h1>Suvacı Research Group</h1>
+      <p class="lede">Powder technology and powder design. We tailor particle size, shape and surface chemistry to engineer powders for advanced ceramics and functional materials.</p>
+      <div class="actions">
+        <a class="button solid" href="/research">Explore our research</a>
+        <a class="button" href="/people">Meet the group</a>
       </div>
-      <Micrograph />
     </div>
   </section>
 
@@ -45,7 +43,7 @@ const head = people.head;
           </li>
         ))}
       </ul>
-      <p class="more"><a class="textlink" href="/research">Research areas and projects</a></p>
+      <p class="more"><a class="textlink" href="/research">Research areas</a></p>
     </div>
   </section>
 
@@ -99,11 +97,21 @@ const head = people.head;
 </Layout>
 
 <style>
-  .hero { padding: clamp(2.5rem, 6vw, 5rem) 0 clamp(3.5rem, 8vw, 6rem); border-bottom: 1px solid var(--ink); }
-  .hero-grid { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: clamp(2rem, 5vw, 4.5rem); align-items: center; }
+  .hero { position: relative; isolation: isolate; overflow: hidden; background: #16191d; color: #f3f4f6; min-height: min(86vh, 720px); display: grid; align-items: center; padding: clamp(4rem, 9vw, 7rem) 0; }
+  .hero-in { position: relative; z-index: 1; }
+  .hero-in > * { max-width: 34rem; }
+  .hero h1 { font-size: clamp(3rem, 7vw, 5.6rem); line-height: 1.02; }
+  @media (max-width: 800px) { .hero { min-height: 0; align-items: flex-end; padding-top: 12rem; } }
+  .hero .kicker { color: #9aa3ad; }
+  .hero :focus-visible { outline-color: #fff; }
+  .hero h1 { color: #fff; }
+  .hero .lede { color: #c9ced5; }
+  .hero .button:not(.solid) { background: transparent; color: #fff; border-color: rgba(255,255,255,.45); }
+  .hero .button:not(.solid):hover { background: #fff; color: #16191d; border-color: #fff; }
+  @media (max-width: 760px) {
+          }
   .hero h1 { margin-bottom: 1.4rem; }
   .actions { display: flex; flex-wrap: wrap; gap: .8rem; margin-top: 2.2rem; }
-  @media (max-width: 900px) { .hero-grid { grid-template-columns: 1fr; } }
 
   .areas { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 4rem; border-top: 1px solid var(--ink); }
   .areas li { display: flex; gap: 1.4rem; padding: 1.8rem 0; border-bottom: 1px solid var(--hair); }

@@ -1,8 +1,10 @@
 ---
-interface Props { title: string; lede?: string; kicker?: string }
-const { title, lede, kicker } = Astro.props;
+import Morph, { type Kind } from './Morph.astro';
+interface Props { title: string; lede?: string; kicker?: string; morph?: Kind }
+const { title, lede, kicker, morph } = Astro.props;
 ---
 <section class="page-hero">
+  {morph && <Morph kind={morph} />}
   <div class="wrap">
     {kicker && <span class="kicker">{kicker}</span>}
     <h1>{title}</h1>
@@ -11,7 +13,8 @@ const { title, lede, kicker } = Astro.props;
   </div>
 </section>
 <style>
-  .page-hero { padding: clamp(3.5rem, 9vw, 6.5rem) 0 clamp(2.5rem, 6vw, 4rem); border-bottom: 1px solid var(--ink); }
+  .page-hero { position: relative; overflow: hidden; isolation: isolate; padding: clamp(3.5rem, 9vw, 6.5rem) 0 clamp(2.5rem, 6vw, 4rem); border-bottom: 1px solid var(--ink); }
+  .wrap { position: relative; z-index: 1; }
   h1 { max-width: 16ch; margin-bottom: 1.4rem; }
   .lede { max-width: 46ch; }
 </style>

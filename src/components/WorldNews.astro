@@ -1,7 +1,7 @@
 ---
 import site from '../data/site.json';
 import world from '../data/world-news.json';
-const fmt = (d: string) => new Date(d).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' });
+const fmt = (i: { date: string; when?: string }) => new Date(i.date).toLocaleDateString('en-GB', i.when === 'month' ? { month: 'short', year: 'numeric', timeZone: 'UTC' } : { day: 'numeric', month: 'short' });
 const sources = site.newsSources
   .map((s) => ({ ...s, items: ((world.sources as Record<string, any[]>)[s.id] ?? []).slice(0, 4) }))
   .filter((s) => s.items.length);
@@ -17,9 +17,9 @@ const sources = site.newsSources
         {sources.map((s) => (
           <section>
             <h3>{s.label}</h3>
-            <p class="src">{s.name}</p>
+            <p class="src"><a href={s.home ?? s.url} target="_blank" rel="noopener">{s.name}</a></p>
             <ul>
-              {s.items.map((i) => <li><a href={i.link} target="_blank" rel="noopener">{i.title}</a><time datetime={i.date}>{fmt(i.date)}</time></li>)}
+              {s.items.map((i) => <li><a href={i.link} target="_blank" rel="noopener">{i.title}</a><time datetime={i.date}>{fmt(i)}</time></li>)}
             </ul>
           </section>
         ))}
@@ -32,6 +32,7 @@ const sources = site.newsSources
   .feeds section { border-top: 1px solid var(--ink); padding-top: 1rem; min-width: 0; }
   h3 { font-size: 1.1rem; }
   .src { color: var(--muted); font-size: .88rem; margin: .1rem 0 .8rem; }
+  .src a { color: inherit; }
   ul { list-style: none; margin: 0; padding: 0; }
   li { padding: .6rem 0; border-top: 1px solid var(--hair); }
   li:first-child { border-top: 0; padding-top: 0; }

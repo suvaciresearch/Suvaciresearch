@@ -5,7 +5,7 @@ import courses from '../data/courses.json';
 const terms = ['Fall', 'Spring'].map((t) => ({ t, items: courses.filter((c) => c.term === t) }));
 ---
 <Layout title="Teaching" description="Courses taught by Prof. Dr. Ender Suvacı at Eskişehir Technical University, with lecture notes.">
-  <PageHero title="Teaching" lede="Undergraduate and graduate courses given by Prof. Dr. Ender Suvacı at the Department of Materials Science and Engineering. Lecture notes for each course are linked below." />
+  <PageHero morph="plates" title="Teaching" lede="Undergraduate and graduate courses given by Prof. Dr. Ender Suvacı at the Department of Materials Science and Engineering. Lecture notes for each course are linked below." />
   <section class="band">
     <div class="wrap terms">
       {terms.map(({ t, items }) => (

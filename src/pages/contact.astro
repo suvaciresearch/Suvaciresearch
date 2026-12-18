@@ -2,7 +2,10 @@
 import Layout from '../layouts/Layout.astro';
 import PageHero from '../components/PageHero.astro';
 import site from '../data/site.json';
+import map from '../data/contact-map.json';
 const c = site.contact;
+const pct = (p: number[]) => `left:${((p[0] / map.W) * 100).toFixed(2)}%;top:${((p[1] / map.H) * 100).toFixed(2)}%`;
+const [lat, lon] = c.coords;
 ---
 <Layout title="Contact" description="Contact the Suvacı Research Group at Eskişehir Technical University.">
   <PageHero title="Contact" lede="Questions about research, collaboration or graduate studies can be sent to the group leader by e-mail or phone." />
@@ -17,21 +20,69 @@ const c = site.contact;
         </dl>
         <p><a class="button solid" href={`mailto:${c.email}`}>Write an e-mail</a></p>
       </div>
-      <figure>
-        <iframe src={c.mapEmbed} title="Map: Faculty of Materials Science and Engineering, Eskişehir Technical University" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>
-        <figcaption><a href={c.mapLink} target="_blank" rel="noopener">Open in Google Maps</a></figcaption>
+
+      <figure class="map">
+        <div class="canvas">
+          <svg viewBox={`0 0 ${map.W} ${map.H}`} role="img" aria-label="Map of Türkiye showing the group's location in Eskişehir, between Istanbul and Ankara">
+            <path class="land" d={map.others} />
+            <path class="tr" d={map.turkey} />
+            <line class="lead" x1={map.fac[0]} y1={map.fac[1]} x2={map.fac[0]} y2={map.fac[1] + 70} />
+          </svg>
+          <span class="city" style={pct(map.ist)}><i></i>Istanbul</span>
+          <span class="city" style={pct(map.ank)}><i></i>Ankara</span>
+          <span class="here" style={pct(map.fac)} aria-hidden="true"><b></b></span>
+          <span class="tag" style={pct([map.fac[0], map.fac[1] + 70])}>
+            <strong>Eskişehir</strong>
+            İki Eylül Campus, Eskişehir Technical University
+          </span>
+        </div>
+        <figcaption>
+          <span class="coords">{lat.toFixed(4)}° N, {lon.toFixed(4)}° E</span>
+          <span class="links">
+            <a class="button" href={c.mapLink} target="_blank" rel="noopener">Open in Google Maps</a>
+            <a class="button" href={c.directions} target="_blank" rel="noopener">Get directions</a>
+          </span>
+        </figcaption>
       </figure>
     </div>
   </section>
 </Layout>
 <style>
-  .grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr); gap: 3rem 5rem; }
+  .grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.5fr); gap: 3rem 5rem; align-items: start; }
   .addr { font-size: 1.1rem; color: var(--graphite); margin-top: 1rem; }
   dl { display: grid; grid-template-columns: 6rem 1fr; gap: .5rem 1rem; padding: 1.2rem 0; border-top: 1px solid var(--ink); border-bottom: 1px solid var(--hair); margin: 1.5rem 0 2rem; }
   dt { color: var(--muted); }
   dd { margin: 0; }
-  figure { margin: 0; }
-  iframe { width: 100%; aspect-ratio: 4/3; border: 0; filter: grayscale(.6); }
-  figcaption { margin-top: .6rem; font-size: .92rem; }
+
+  .map { margin: 0; border-top: 1px solid var(--ink); }
+  .canvas { position: relative; aspect-ratio: 800 / 360; margin: 1.5rem 0 1rem; }
+  svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+  .land { fill: var(--land); stroke: var(--paper); stroke-width: .8; }
+  .tr { fill: var(--tr); stroke: var(--graphite); stroke-width: 1; stroke-linejoin: round; }
+  .lead { stroke: var(--cobalt); stroke-width: 1; }
+
+  .city, .tag { text-shadow: 0 0 3px var(--tr), 0 0 3px var(--tr), 0 0 6px var(--tr); }
+  .city { position: absolute; transform: translate(-4px, -50%); display: flex; align-items: center; gap: .4rem; font-size: .82rem; color: var(--muted); white-space: nowrap; }
+  .city i { width: 6px; height: 6px; border-radius: 50%; background: var(--graphite); flex: none; }
+
+  .here { position: absolute; width: 0; height: 0; }
+  .here b, .here::before { position: absolute; left: 0; top: 0; border-radius: 50%; transform: translate(-50%, -50%); }
+  .here b { width: 12px; height: 12px; background: var(--cobalt); box-shadow: 0 0 0 3px var(--paper); }
+  .here::before { content: ''; width: 12px; height: 12px; border: 1.5px solid var(--cobalt); animation: ring 2.4s ease-out infinite; }
+  @keyframes ring { from { width: 12px; height: 12px; opacity: .9; } to { width: 56px; height: 56px; opacity: 0; } }
+
+  .tag { position: absolute; transform: translate(-.5px, -4px); padding: 0 0 0 .7rem; background: linear-gradient(var(--cobalt), var(--cobalt)) left top / 1px 1.4rem no-repeat; font-size: .85rem; line-height: 1.35; color: var(--graphite); max-width: 17rem; }
+  .tag strong { display: block; font-family: var(--serif); font-weight: 500; font-size: 1.05rem; color: var(--ink); }
+
+  figcaption { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 1rem; padding-top: 1rem; border-top: 1px solid var(--hair); }
+  .coords { font-size: .88rem; color: var(--muted); font-variant-numeric: tabular-nums; }
+  .links { display: flex; flex-wrap: wrap; gap: .6rem; }
+
+  @media (prefers-reduced-motion: reduce) { .here::before { animation: none; opacity: 0; } }
   @media (max-width: 860px) { .grid { grid-template-columns: 1fr; } }
+  @media (max-width: 560px) {
+    .city { font-size: .72rem; }
+    .tag { font-size: .78rem; max-width: 12rem; }
+    .tag strong { font-size: .95rem; }
+  }
 </style>

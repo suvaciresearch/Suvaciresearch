@@ -5,7 +5,7 @@ import news from '../../data/news.json';
 const items = [...news].sort((a, b) => b.year - a.year);
 ---
 <Layout title="News" description="Workshops, schools, events and activities of the Suvacı Research Group.">
-  <PageHero title="News" lede="Workshops, schools, events and activities of the Suvacı Research Group." />
+  <PageHero morph="flower" title="News" lede="Workshops, schools, events and activities of the Suvacı Research Group." />
   <section class="band">
     <ul class="wrap list">
       {items.map((n) => (
