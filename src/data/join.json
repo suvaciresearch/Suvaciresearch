@@ -1,0 +1,56 @@
+{
+  "intake": {
+    "term": "Spring semester 2026–2027",
+    "source": "Eskişehir Technical University academic calendar 2026–2027",
+    "sourceUrl": "https://www.eskisehir.edu.tr/Uploads/www/files/AkademikTakvim/Eski%C5%9Fehir%20Teknik%20%C3%9Cniversitesi%202026-2027%20Akademik%20Y%C4%B1l%C4%B1%20Akademik%20Takvimi%2004_05_2026.pdf",
+    "steps": [
+      { "label": "Applications", "from": "2027-01-04", "to": "2027-01-22" },
+      { "label": "Interview list announced", "from": "2027-01-25" },
+      { "label": "Interviews", "from": "2027-01-26" },
+      { "label": "Results announced", "from": "2027-01-27" },
+      { "label": "Registration", "from": "2027-01-28", "to": "2027-01-29" },
+      { "label": "Reserve list and registration", "from": "2027-02-01", "to": "2027-02-02" }
+    ]
+  },
+  "requirements": {
+    "source": "Graduate School admission conditions, Fall semester 2026–2027",
+    "sourceUrl": "https://lee.eskisehir.edu.tr/Uploads/lee/files/2026_2027_g%C3%BCz_lee_basvuru_takvimi_ve_basvuru_kosullari_01_06_2026.pdf",
+    "programs": [
+      {
+        "name": "M.Sc. with thesis",
+        "items": [
+          "Bachelor's degree with a GPA of at least 2.00/4.00",
+          "ALES of at least 55 in the programme's score type, or GRE 149 / GMAT 450",
+          "At least 60 in the interview, where the department holds one",
+          "Ranking: ALES 50%, GPA 30%, foreign language 20% (with an interview: 50%, 15%, 20%, 15%)"
+        ]
+      },
+      {
+        "name": "Ph.D.",
+        "items": [
+          "Master's (or bachelor's) degree with a GPA of at least 3.00/4.00",
+          "ALES of at least 70 with a master's degree, or 80 with a bachelor's degree (or GRE/GMAT equivalent)",
+          "Foreign language score of at least 55 in YDS, e-YDS or YÖKDİL, or an equivalent score in TOEFL iBT, PTE Academic, CAE, CPE or the Oxford Test of English",
+          "At least 60 in the interview, where the department holds one"
+        ]
+      },
+      {
+        "name": "International applicants",
+        "items": [
+          "Ranked on undergraduate GPA, together with the interview where one is held",
+          "Programmes taught in Turkish: Turkish at B2 (M.Sc.) or C1 (Ph.D.) level, documented at registration",
+          "No Turkish certificate is needed for programmes taught in a foreign language, or for graduates of Turkish-taught degrees"
+        ]
+      }
+    ],
+    "notes": [
+      "ALES, YDS, e-YDS and YÖKDİL results are valid for five years.",
+      "Conditions are set each semester and the department may raise the minimum scores. The official announcement always takes precedence."
+    ]
+  },
+  "links": [
+    { "label": "Graduate School", "href": "https://lee.eskisehir.edu.tr" },
+    { "label": "Online application system", "href": "https://leebasvuru.eskisehir.edu.tr" },
+    { "label": "Department of Materials Science and Engineering", "href": "https://matse.eskisehir.edu.tr" }
+  ]
+}

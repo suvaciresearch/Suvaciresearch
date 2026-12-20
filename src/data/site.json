@@ -30,6 +30,10 @@
    "href": "/news"
   },
   {
+   "label": "Join",
+   "href": "/join"
+  },
+  {
    "label": "Contact",
    "href": "/contact"
   }
@@ -53,6 +57,28 @@
   "directions": "https://www.google.com/maps/dir/?api=1&destination=39.815736,30.535947"
  },
  "newsSources": [
+  {
+   "id": "estu-dept",
+   "type": "estu",
+   "label": "Department news",
+   "name": "ESTÜ Materials Science and Engineering",
+   "url": "https://matse.eskisehir.edu.tr/tr/Haber",
+   "home": "https://matse.eskisehir.edu.tr",
+   "paths": [
+    "/tr/Haber"
+   ]
+  },
+  {
+   "id": "estu",
+   "type": "estu",
+   "label": "University news",
+   "name": "Eskişehir Technical University",
+   "url": "https://www.eskisehir.edu.tr/tr/Haber",
+   "home": "https://www.eskisehir.edu.tr",
+   "paths": [
+    "/tr/Haber"
+   ]
+  },
   {
    "id": "ecers-events",
    "type": "ecers-events",
