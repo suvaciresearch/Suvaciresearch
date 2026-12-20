@@ -2,6 +2,7 @@
 import Layout from '../layouts/Layout.astro';
 import PageHero from '../components/PageHero.astro';
 import PersonGrid from '../components/PersonGrid.astro';
+import OriginsMap from '../components/OriginsMap.astro';
 import people from '../data/people.json';
 const { head, members } = people;
 const phd = members.filter((m) => m.role.startsWith('Ph.D'));
@@ -9,7 +10,9 @@ const msc = members.filter((m) => m.role.startsWith('M.Sc'));
 const bsc = members.filter((m) => m.role.startsWith('B.Sc'));
 ---
 <Layout title="People" description="Members of the Suvacı Research Group at Eskişehir Technical University.">
-  <PageHero morph="sphere" title="People" lede="The Suvacı Research Group at the Department of Materials Science and Engineering, Eskişehir Technical University." />
+  <PageHero title="People" lede="The Suvacı Research Group at the Department of Materials Science and Engineering, Eskişehir Technical University.">
+    <OriginsMap slot="aside" />
+  </PageHero>
 
   <section class="band">
     <div class="wrap head">

@@ -1,6 +1,7 @@
 ---
 import Layout from '../layouts/Layout.astro';
 import PageHero from '../components/PageHero.astro';
+import ConferenceGlobe from '../components/ConferenceGlobe.astro';
 import pubs from '../data/publications.json';
 const types = [
   { id: 'Articles', label: 'Journal articles', one: 'Journal article' },
@@ -24,7 +25,9 @@ const icons: Record<string, string> = {
 };
 ---
 <Layout title="Publications" description="Journal articles, conference contributions and patents of the Suvacı Research Group.">
-  <PageHero morph="cube" title="Publications" lede="The complete, current list of the group's work is kept in the databases below. Selected journal articles, conference contributions and patents are listed on this page." />
+  <PageHero title="Publications" lede="The complete, current list of the group's work is kept in the databases below. Selected journal articles, conference contributions and patents are listed on this page.">
+    <ConferenceGlobe slot="aside" />
+  </PageHero>
 
   <section class="band dbs-band">
     <div class="wrap dbs">
