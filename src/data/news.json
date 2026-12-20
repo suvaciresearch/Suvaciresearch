@@ -10,10 +10,11 @@
   ],
   "images": [
    {
-    "src": "/images/new-year-tree.svg",
-    "w": 600,
-    "h": 400,
-    "alt": "Illustration of a New Year tree with ornaments drawn as powder particles"
+    "src": "/images/new-year-tree.webp",
+    "w": 900,
+    "h": 2118,
+    "pos": "50% 42%",
+    "alt": "The group's New Year tree in the lab, with pink lights and drum ornaments"
    }
   ]
  },
