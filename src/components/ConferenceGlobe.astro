@@ -1,0 +1,111 @@
+---
+// A slowly turning globe marking the cities where the group has presented at conferences.
+// Only entries whose place is a city are used; congress names without a city are left out.
+import pubs from '../data/publications.json';
+const coords: Record<string, [number, number]> = {
+  'Izmir, Turkey': [27.14, 38.42], 'Konya, Turkey': [32.48, 37.87], 'Istanbul, Turkey': [28.98, 41.01], 'Eskisehir, Turkey': [30.52, 39.78],
+  'Montecatini-Terme, Italy': [10.77, 43.88], 'Torino, Italy': [7.69, 45.07], 'Verona, Italy': [10.99, 45.44], 'Sicily, Italy': [14.0, 37.6],
+  'Stockholm, Sweden': [18.07, 59.33], 'Zurich, Switzerland': [8.54, 47.37], 'Dresden, Germany': [13.74, 51.05], 'Munich, Germany': [11.58, 48.14],
+  'Trondheim, Norway': [10.39, 63.43], 'Edinburgh, UK': [-3.19, 55.95], 'Krakow, Poland': [19.94, 50.06], 'Zakopane, Poland': [19.95, 49.3],
+  'Grenoble, France': [5.72, 45.19], 'Boston, USA': [-71.06, 42.36], 'Pittsburgh, USA': [-79.99, 40.44], 'Dallas, USA': [-96.8, 32.78],
+  'Orlando, USA': [-81.38, 28.54], 'Rio de Janeiro, Brazil': [-43.17, -22.91], 'Inuyama, Japan': [136.94, 35.38],
+};
+const tally = new Map<string, number>();
+for (const p of (pubs.lists.Proceedings as { place?: string }[])) if (p.place && coords[p.place]) tally.set(p.place, (tally.get(p.place) ?? 0) + 1);
+const places = [...tally].map(([name, n]) => ({ name: name.split(', ')[0], country: name.split(', ')[1], n, lonlat: coords[name] }));
+const countries = new Set(places.map((p) => p.country)).size;
+---
+<figure class="globe" data-places={JSON.stringify(places)}>
+  <div class="stage">
+    <canvas aria-label={`Globe marking ${places.length} conference cities`} role="img"></canvas>
+    <span class="tip" hidden></span>
+  </div>
+  <figcaption>Conference talks in {places.length} cities across {countries} countries. Drag to turn the globe.</figcaption>
+</figure>
+
+<script>
+  import { geoOrthographic, geoPath, geoGraticule10, geoDistance } from 'd3-geo';
+  import { feature } from 'topojson-client';
+  import topo from '../data/land-110m.json';
+
+  for (const fig of document.querySelectorAll<HTMLElement>('figure.globe')) {
+    const places: { name: string; country: string; n: number; lonlat: [number, number] }[] = JSON.parse(fig.dataset.places!);
+    const canvas = fig.querySelector('canvas')!, tip = fig.querySelector<HTMLElement>('.tip')!;
+    const ctx = canvas.getContext('2d')!;
+    const land = feature(topo as any, (topo as any).objects.land);
+    const grat = geoGraticule10();
+    const proj = geoOrthographic().clipAngle(90).rotate([-20, -32]);
+    const path = geoPath(proj, ctx);
+    const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    let size = 0, dragging = false, hover = false, last: [number, number] | null = null, raf = 0;
+
+    const css = (v: string) => getComputedStyle(document.documentElement).getPropertyValue(v).trim();
+    function resize() {
+      const dpr = Math.min(devicePixelRatio || 1, 2);
+      size = canvas.clientWidth;
+      canvas.width = canvas.height = size * dpr;
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      proj.translate([size / 2, size / 2]).scale(size / 2 - 2);
+      draw();
+    }
+    function draw() {
+      const ink = css('--graphite'), hair = css('--hair'), paper = css('--paper'), tr = css('--tr'), cobalt = css('--cobalt');
+      ctx.clearRect(0, 0, size, size);
+      ctx.beginPath(); path({ type: 'Sphere' } as any); ctx.fillStyle = paper; ctx.fill(); ctx.lineWidth = 1; ctx.strokeStyle = ink; ctx.stroke();
+      ctx.beginPath(); path(grat); ctx.strokeStyle = hair; ctx.lineWidth = .6; ctx.stroke();
+      ctx.beginPath(); path(land as any); ctx.fillStyle = tr; ctx.fill(); ctx.strokeStyle = ink; ctx.lineWidth = .5; ctx.stroke();
+      const c = proj.invert!([size / 2, size / 2])!;
+      for (const p of places) {
+        if (geoDistance(p.lonlat, c) > Math.PI / 2 - 0.05) continue;
+        const [x, y] = proj(p.lonlat)!;
+        const r = 2.6 + Math.sqrt(p.n) * 1.4;
+        ctx.beginPath(); ctx.arc(x, y, r + 1.6, 0, 7); ctx.fillStyle = paper; ctx.fill();
+        ctx.beginPath(); ctx.arc(x, y, r, 0, 7); ctx.fillStyle = cobalt; ctx.fill();
+      }
+    }
+    function spin() {
+      if (!dragging && !hover) { const [l, p] = proj.rotate(); proj.rotate([l + 0.12, p]); draw(); }
+      raf = requestAnimationFrame(spin);
+    }
+    function nearest(x: number, y: number) {
+      const c = proj.invert!([size / 2, size / 2])!;
+      let best: (typeof places)[number] | null = null, bd = 14;
+      for (const p of places) {
+        if (geoDistance(p.lonlat, c) > Math.PI / 2 - 0.05) continue;
+        const [px, py] = proj(p.lonlat)!; const d = Math.hypot(px - x, py - y);
+        if (d < bd) { bd = d; best = p; }
+      }
+      return best;
+    }
+    const pos = (e: PointerEvent) => { const b = canvas.getBoundingClientRect(); return [e.clientX - b.left, e.clientY - b.top] as [number, number]; };
+    canvas.addEventListener('pointerdown', (e) => { dragging = true; last = pos(e); canvas.setPointerCapture(e.pointerId); });
+    canvas.addEventListener('pointerup', () => { dragging = false; last = null; });
+    canvas.addEventListener('pointerleave', () => { hover = false; tip.hidden = true; });
+    canvas.addEventListener('pointermove', (e) => {
+      const [x, y] = pos(e);
+      if (dragging && last) {
+        const [l, p] = proj.rotate(), k = 90 / size;
+        proj.rotate([l + (x - last[0]) * k, Math.max(-80, Math.min(80, p - (y - last[1]) * k))]);
+        last = [x, y]; draw(); tip.hidden = true; return;
+      }
+      const hit = nearest(x, y);
+      hover = !!hit;
+      if (hit) { tip.textContent = `${hit.name}, ${hit.country}${hit.n > 1 ? ` · ${hit.n} talks` : ''}`; tip.style.left = `${x}px`; tip.style.top = `${y}px`; tip.hidden = false; }
+      else tip.hidden = true;
+    });
+    new ResizeObserver(resize).observe(canvas);
+    new MutationObserver(draw).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+    resize();
+    if (!reduce) raf = requestAnimationFrame(spin);
+  }
+</script>
+
+<style>
+  .globe { margin: 0; max-width: 340px; justify-self: center; width: 100%; }
+  .stage { position: relative; }
+  canvas { display: block; width: 100%; aspect-ratio: 1; cursor: grab; touch-action: pan-y; }
+  canvas:active { cursor: grabbing; }
+  .tip { position: absolute; transform: translate(-50%, calc(-100% - 12px)); background: var(--ink); color: var(--paper); font-size: .78rem; padding: .25rem .5rem; white-space: nowrap; pointer-events: none; }
+  figcaption { margin-top: .9rem; padding-top: .8rem; border-top: 1px solid var(--hair); font-size: .88rem; color: var(--muted); text-align: center; }
+  @media (max-width: 860px) { .globe { max-width: 250px; } }
+</style>

@@ -1,0 +1,57 @@
+---
+// Where the group's members come from: lines from each home city meet in Eskişehir.
+import map from '../data/origins-map.json';
+const [hx, hy] = map.hub;
+const pct = (v: number, of: number) => `${((v / of) * 100).toFixed(2)}%`;
+// gentle upward arc from each city to the hub
+const arc = (x: number, y: number) => {
+  const mx = (x + hx) / 2, my = (y + hy) / 2, d = Math.hypot(x - hx, y - hy);
+  return `M${x} ${y} Q${mx.toFixed(1)} ${(my - d * 0.28).toFixed(1)} ${hx} ${hy}`;
+};
+// labels that would collide with the hub or a neighbour sit on the other side
+const left = new Set(['Istanbul', 'Bursa', 'Denizli']);
+---
+<figure class="origins">
+  <div class="canvas">
+    <svg viewBox={`0 0 ${map.W} ${map.H}`} role="img" aria-label="Map showing members' home cities in Türkiye, Iran and Azerbaijan, all connected to Eskişehir">
+      <path class="land" d={map.others} />
+      <path class="home" d={map.home} />
+      {map.cities.map((c, i) => <path class="arc" d={arc(c.xy[0], c.xy[1])} style={`--i:${i}`} pathLength="1" />)}
+    </svg>
+    {map.countries.map((c) => <span class="country" style={`left:${pct(c.xy[0], map.W)};top:${pct(c.xy[1], map.H)}`}>{c.name}</span>)}
+    {map.cities.map((c, i) => (
+      <span class:list={['city', { left: left.has(c.name) }]} style={`left:${pct(c.xy[0], map.W)};top:${pct(c.xy[1], map.H)};--i:${i}`}><i></i>{c.name}</span>
+    ))}
+    <span class="hub" style={`left:${pct(hx, map.W)};top:${pct(hy, map.H)}`}><b></b><em>Eskişehir</em></span>
+  </div>
+  <figcaption>From Türkiye, Iran and Azerbaijan to one lab in Eskişehir.</figcaption>
+</figure>
+
+<style>
+  .origins { margin: 0; }
+  .canvas { position: relative; aspect-ratio: 900 / 330; }
+  svg { -webkit-mask-image: radial-gradient(ellipse 72% 80% at 50% 50%, #000 62%, transparent 100%); mask-image: radial-gradient(ellipse 72% 80% at 50% 50%, #000 62%, transparent 100%); }
+  svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+  .land { fill: var(--land); stroke: var(--paper); stroke-width: .8; }
+  .home { fill: var(--tr); stroke: var(--graphite); stroke-width: .9; stroke-linejoin: round; }
+  .arc { fill: none; stroke: var(--cobalt); stroke-width: 1.4; stroke-linecap: round; stroke-dasharray: 1; stroke-dashoffset: 1; animation: draw 1.1s cubic-bezier(.5,0,.2,1) forwards; animation-delay: calc(.25s + var(--i) * .14s); }
+  @keyframes draw { to { stroke-dashoffset: 0; } }
+
+  .country { position: absolute; transform: translate(-50%, -50%); font-size: .7rem; letter-spacing: .02em; color: var(--muted); pointer-events: none; }
+  .city, .hub em { text-shadow: 0 0 3px var(--paper), 0 0 3px var(--paper), 0 0 6px var(--paper); }
+  .city { position: absolute; transform: translate(-4px, -50%); display: flex; align-items: center; gap: .35rem; font-size: .78rem; color: var(--graphite); white-space: nowrap; }
+  .city.left { flex-direction: row-reverse; transform: translate(calc(-100% + 4px), -50%); }
+  .city i { width: 7px; height: 7px; border-radius: 50%; background: var(--paper); border: 1.5px solid var(--cobalt); flex: none; }
+
+  .hub { position: absolute; width: 0; height: 0; }
+  .hub b, .hub::before { position: absolute; left: 0; top: 0; border-radius: 50%; transform: translate(-50%, -50%); }
+  .hub b { width: 13px; height: 13px; background: var(--cobalt); box-shadow: 0 0 0 3px var(--paper); }
+  .hub::before { content: ''; width: 13px; height: 13px; border: 1.5px solid var(--cobalt); animation: ring 2.6s ease-out 1.6s infinite; opacity: 0; }
+  @keyframes ring { from { width: 13px; height: 13px; opacity: .9; } to { width: 60px; height: 60px; opacity: 0; } }
+  .hub em { position: absolute; left: 0; top: 14px; transform: translateX(-50%); font-style: normal; font-family: var(--serif); font-size: 1rem; color: var(--ink); white-space: nowrap; }
+
+  figcaption { margin-top: .9rem; padding-top: .8rem; border-top: 1px solid var(--hair); font-size: .88rem; color: var(--muted); }
+
+  @media (prefers-reduced-motion: reduce) { .arc { animation: none; stroke-dashoffset: 0; } .hub::before { animation: none; } }
+  @media (max-width: 560px) { .city { font-size: .64rem; gap: .25rem; } .country { font-size: .6rem; } .hub em { font-size: .85rem; } }
+</style>

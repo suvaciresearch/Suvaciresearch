@@ -2,14 +2,18 @@
 import Morph, { type Kind } from './Morph.astro';
 interface Props { title: string; lede?: string; kicker?: string; morph?: Kind }
 const { title, lede, kicker, morph } = Astro.props;
+const hasAside = Astro.slots.has('aside');
 ---
-<section class="page-hero">
-  {morph && <Morph kind={morph} />}
+<section class:list={['page-hero', { split: hasAside }]}>
+  {morph && !hasAside && <Morph kind={morph} />}
   <div class="wrap">
-    {kicker && <span class="kicker">{kicker}</span>}
-    <h1>{title}</h1>
-    {lede && <p class="lede">{lede}</p>}
-    <slot />
+    <div class="text">
+      {kicker && <span class="kicker">{kicker}</span>}
+      <h1>{title}</h1>
+      {lede && <p class="lede">{lede}</p>}
+      <slot />
+    </div>
+    {hasAside && <div class="aside"><slot name="aside" /></div>}
   </div>
 </section>
 <style>
@@ -17,4 +21,7 @@ const { title, lede, kicker, morph } = Astro.props;
   .wrap { position: relative; z-index: 1; }
   h1 { max-width: 16ch; margin-bottom: 1.4rem; }
   .lede { max-width: 46ch; }
+  .split { padding: clamp(2.5rem, 6vw, 4.5rem) 0 clamp(2rem, 4vw, 3rem); }
+  .split .wrap { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: clamp(1.5rem, 4vw, 3.5rem); align-items: center; }
+  @media (max-width: 860px) { .split .wrap { grid-template-columns: 1fr; } }
 </style>
