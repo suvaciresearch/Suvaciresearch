@@ -1,0 +1,83 @@
+---
+// Particles drift in from all sides and stick to a growing cluster:
+// an agglomerate forming in the lab, as a picture of joining the group.
+---
+<figure class="agglo" aria-hidden="true">
+  <canvas></canvas>
+  <figcaption>Suvacı Research Group</figcaption>
+  <button class="again" type="button" tabindex="-1">Replay</button>
+</figure>
+
+<script>
+  for (const fig of document.querySelectorAll<HTMLElement>('figure.agglo')) {
+    const canvas = fig.querySelector('canvas')!, ctx = canvas.getContext('2d')!;
+    const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    type P = { x: number; y: number; r: number; stuck: boolean; t: number; shade: number };
+    let W = 0, H = 0, ps: P[] = [], raf = 0, seed = 11;
+    const rnd = () => { seed = (seed * 16807) % 2147483647; return (seed - 1) / 2147483646; };
+    const css = (v: string) => getComputedStyle(document.documentElement).getPropertyValue(v).trim();
+
+    function setup() {
+      const dpr = Math.min(devicePixelRatio || 1, 2);
+      W = canvas.clientWidth; H = canvas.clientHeight;
+      canvas.width = W * dpr; canvas.height = H * dpr; ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      seed = 11; ps = [];
+      const unit = Math.min(W, H) / 40;
+      ps.push({ x: W / 2, y: H / 2, r: unit * 1.5, stuck: true, t: 0, shade: 0 });
+      const n = 120;
+      for (let i = 0; i < n; i++) {
+        const a = rnd() * Math.PI * 2, d = Math.max(W, H) * (0.55 + rnd() * 0.35);
+        ps.push({ x: W / 2 + Math.cos(a) * d, y: H / 2 + Math.sin(a) * d * 0.8, r: unit * (0.75 + rnd() * 0.6), stuck: false, t: 0, shade: rnd() });
+      }
+    }
+    function step(frame: number) {
+      const stuck = ps.filter((p) => p.stuck);
+      for (const p of ps) {
+        if (p.stuck) continue;
+        const dx = W / 2 - p.x, dy = H / 2 - p.y, d = Math.hypot(dx, dy) || 1;
+        const v = Math.min(W, H) / 260;
+        p.x += (dx / d) * v * 0.75 + (rnd() - 0.5) * v * 3.2;
+        p.y += (dy / d) * v * 0.75 + (rnd() - 0.5) * v * 3.2;
+        for (const q of stuck) {
+          const ex = p.x - q.x, ey = p.y - q.y, e = Math.hypot(ex, ey), touch = p.r + q.r;
+          if (e < touch) { p.x = q.x + (ex / (e || 1)) * touch * 0.98; p.y = q.y + (ey / (e || 1)) * touch * 0.98; p.stuck = true; p.t = frame; stuck.push(p); break; }
+        }
+      }
+      return ps.every((p) => p.stuck);
+    }
+    function draw(frame: number) {
+      const paper = css('--paper'), ink = css('--graphite'), cobalt = css('--cobalt'), hair = css('--hair');
+      ctx.clearRect(0, 0, W, H);
+      for (const p of ps) {
+        const k = p.stuck ? Math.min(1, (frame - p.t) / 18 + (p.t === 0 ? 1 : 0)) : 0;
+        const g = ctx.createRadialGradient(p.x - p.r * .35, p.y - p.r * .4, p.r * .1, p.x, p.y, p.r);
+        g.addColorStop(0, paper);
+        g.addColorStop(1, k > 0 ? cobalt : hair);
+        ctx.globalAlpha = p.stuck ? 0.55 + 0.45 * k : 0.85;
+        ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, 7); ctx.fillStyle = g; ctx.fill();
+        ctx.lineWidth = 0.8; ctx.strokeStyle = k > 0 ? cobalt : ink; ctx.globalAlpha *= 0.5; ctx.stroke();
+      }
+      ctx.globalAlpha = 1;
+    }
+    function play() {
+      cancelAnimationFrame(raf); setup();
+      if (reduce) { let f = 0; while (!step(++f) && f < 4000); draw(f + 100); return; }
+      let f = 0;
+      const tick = () => { f++; const done = step(f); draw(f); if (!done || f < 40) raf = requestAnimationFrame(tick); };
+      raf = requestAnimationFrame(tick);
+    }
+    fig.querySelector('.again')!.addEventListener('click', play);
+    new MutationObserver(() => draw(1e6)).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+    let started = false;
+    new IntersectionObserver(([e]) => { if (e.isIntersecting && !started) { started = true; play(); } }).observe(canvas);
+    let rt = 0; addEventListener('resize', () => { clearTimeout(rt); rt = window.setTimeout(play, 200); });
+  }
+</script>
+
+<style>
+  .agglo { position: relative; margin: 0; }
+  canvas { display: block; width: 100%; aspect-ratio: 4 / 3; }
+  figcaption { text-align: center; font-family: var(--serif); font-size: 1.05rem; color: var(--ink); margin-top: .4rem; }
+  .again { position: absolute; right: 0; bottom: 0; font: 500 .78rem var(--sans); color: var(--muted); background: none; border: 1px solid var(--hair); padding: .25rem .6rem; cursor: pointer; }
+  .again:hover { color: var(--ink); border-color: var(--graphite); }
+</style>

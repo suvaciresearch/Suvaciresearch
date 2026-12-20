@@ -1,17 +1,29 @@
 ---
 import site from '../data/site.json';
 import world from '../data/world-news.json';
-const fmt = (i: { date: string; when?: string }) => new Date(i.date).toLocaleDateString('en-GB', i.when === 'month' ? { month: 'short', year: 'numeric', timeZone: 'UTC' } : { day: 'numeric', month: 'short' });
+// kind 'world' lists the international feeds; 'estu' the university and department news
+interface Props { kind?: 'world' | 'estu' }
+const { kind = 'world' } = Astro.props;
+const thisYear = new Date().getUTCFullYear();
+const fmt = (i: { date: string; when?: string }) => {
+  const d = new Date(i.date);
+  if (i.when === 'month') return d.toLocaleDateString('en-GB', { month: 'short', year: 'numeric', timeZone: 'UTC' });
+  return d.toLocaleDateString('en-GB', d.getUTCFullYear() === thisYear ? { day: 'numeric', month: 'short', timeZone: 'UTC' } : { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' });
+};
 const sources = site.newsSources
+  .filter((s) => (s.type === 'estu') === (kind === 'estu'))
   .map((s) => ({ ...s, items: ((world.sources as Record<string, any[]>)[s.id] ?? []).slice(0, 4) }))
   .filter((s) => s.items.length);
+const head = kind === 'estu'
+  ? { title: 'From the university', text: 'Latest news from Eskişehir Technical University and the Department of Materials Science and Engineering.' }
+  : { title: 'Materials science news & events', text: 'International news in powder technology, nanotechnology, advanced materials and energy materials.' };
 ---
 {sources.length > 0 && (
-  <section class="band">
+  <section class:list={['band', { wash: kind === 'estu' }]}>
     <div class="wrap">
       <div class="sec-head">
-        <h2>Materials science news & events</h2>
-        <p>International news in powder technology, nanotechnology, advanced materials and energy materials.</p>
+        <h2>{head.title}</h2>
+        <p>{head.text}</p>
       </div>
       <div class="feeds">
         {sources.map((s) => (
@@ -19,7 +31,7 @@ const sources = site.newsSources
             <h3>{s.label}</h3>
             <p class="src"><a href={s.home ?? s.url} target="_blank" rel="noopener">{s.name}</a></p>
             <ul>
-              {s.items.map((i) => <li><a href={i.link} target="_blank" rel="noopener">{i.title}</a><time datetime={i.date}>{fmt(i)}</time></li>)}
+              {s.items.map((i) => <li lang={s.type === 'estu' ? 'tr' : undefined}><a href={i.link} target="_blank" rel="noopener">{i.title}</a><time datetime={i.date}>{fmt(i)}</time></li>)}
             </ul>
           </section>
         ))}
