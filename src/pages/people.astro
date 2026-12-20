@@ -6,6 +6,7 @@ import people from '../data/people.json';
 const { head, members } = people;
 const phd = members.filter((m) => m.role.startsWith('Ph.D'));
 const msc = members.filter((m) => m.role.startsWith('M.Sc'));
+const bsc = members.filter((m) => m.role.startsWith('B.Sc'));
 ---
 <Layout title="People" description="Members of the Suvacı Research Group at Eskişehir Technical University.">
   <PageHero morph="sphere" title="People" lede="The Suvacı Research Group at the Department of Materials Science and Engineering, Eskişehir Technical University." />
@@ -17,7 +18,11 @@ const msc = members.filter((m) => m.role.startsWith('M.Sc'));
         <span class="kicker">{head.role}</span>
         <h2>{head.name}</h2>
         <p class="muted">{head.title}</p>
-        <div class="measure">{head.bio.map((p) => <p>{p}</p>)}</div>
+        <p class="measure summary">{head.summary}</p>
+        <details class="more">
+          <summary><span class="open-label">Read more</span><span class="close-label">Show less</span></summary>
+          <div class="measure">{head.bio.map((p) => <p>{p}</p>)}</div>
+        </details>
         <p class="links">{head.links.map((l) => <a class="textlink" href={l.href} target={l.href.startsWith('http') ? '_blank' : undefined} rel="noopener">{l.label}</a>)}</p>
       </div>
     </div>
@@ -34,9 +39,19 @@ const msc = members.filter((m) => m.role.startsWith('M.Sc'));
     <div class="wrap">
       <div class="sec-head"><h2>M.Sc. students</h2><p>Select a name to read more.</p></div>
       <PersonGrid people={msc} label="M.Sc. students" />
-      <p class="alumni-link"><a class="textlink" href="/alumni">Former members and theses</a></p>
+      {bsc.length === 0 && <p class="alumni-link"><a class="textlink" href="/alumni">Former members and theses</a></p>}
     </div>
   </section>
+
+  {bsc.length > 0 && (
+    <section class="band wash">
+      <div class="wrap">
+        <div class="sec-head"><h2>B.Sc. students</h2><p>Select a name to read more.</p></div>
+        <PersonGrid people={bsc} label="B.Sc. students" />
+        <p class="alumni-link"><a class="textlink" href="/alumni">Former members and theses</a></p>
+      </div>
+    </section>
+  )}
 </Layout>
 
 <style>
@@ -46,4 +61,13 @@ const msc = members.filter((m) => m.role.startsWith('M.Sc'));
   .links { display: flex; flex-wrap: wrap; gap: .6rem 1.6rem; margin-top: 1.4rem; }
   @media (max-width: 800px) { .head { grid-template-columns: 1fr; } .head img { max-width: 320px; } }
   .alumni-link { margin-top: 2.5rem; }
+  .summary { font-size: 1.08rem; margin-top: 1rem; }
+  .more { margin-top: .4rem; }
+  .more summary { cursor: pointer; list-style: none; display: inline-block; font: 500 .95rem var(--sans); color: var(--cobalt); border-bottom: 1px solid currentColor; padding-bottom: 1px; }
+  .more summary::-webkit-details-marker { display: none; }
+  .more .close-label { display: none; }
+  .more[open] .open-label { display: none; }
+  .more[open] .close-label { display: inline; }
+  .more[open] summary { margin-bottom: 1rem; }
+  @media (max-width: 800px) { .head img { max-width: 220px; } }
 </style>
