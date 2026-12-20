@@ -1,0 +1,90 @@
+---
+import Layout from '../layouts/Layout.astro';
+import PageHero from '../components/PageHero.astro';
+import Agglomerate from '../components/Agglomerate.astro';
+import join from '../data/join.json';
+import people from '../data/people.json';
+
+const today = new Date().toISOString().slice(0, 10);
+const fmt = (iso: string) => new Date(iso + 'T12:00:00Z').toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
+const range = (s: { from: string; to?: string }) => {
+  if (!s.to) return fmt(s.from);
+  const a = new Date(s.from + 'T12:00:00Z'), b = new Date(s.to + 'T12:00:00Z');
+  return a.getUTCMonth() === b.getUTCMonth() ? `${a.getUTCDate()}–${fmt(s.to)}` : `${fmt(s.from)} – ${fmt(s.to)}`;
+};
+const steps = join.intake.steps.map((s) => ({ ...s, past: (s.to ?? s.from) < today }));
+const open = steps[0];
+const status = today < open.from ? `Applications open on ${fmt(open.from)}.` : today <= (open.to ?? open.from) ? `Applications are open until ${fmt(open.to ?? open.from)}.` : 'The application period for this term has closed. The next dates appear in the university academic calendar.';
+const email = people.head.links.find((l) => l.href.startsWith('mailto:'))?.href.replace('mailto:', '');
+---
+<Layout title="Join the group" description="How to join the Suvacı Research Group at Eskişehir Technical University: graduate admission requirements, how to apply and deadlines.">
+  <PageHero title="Join the group" lede="We welcome M.Sc. and Ph.D. candidates, and undergraduate students who want research experience in powder design and advanced ceramics.">
+    <Agglomerate slot="aside" />
+  </PageHero>
+
+  <section class="band">
+    <div class="wrap">
+      <div class="sec-head"><h2>How to apply</h2><p>Graduate students join the group through the Materials Science and Engineering programmes of the Graduate School.</p></div>
+      <ol class="steps">
+        <li><span>1</span><div><h3>Get in touch</h3><p>Write to Prof. Dr. Ender Suvacı{email && <> at <a href={`mailto:${email}`}>{email}</a></>} with your CV and a few lines on the research you would like to do.</p></div></li>
+        <li><span>2</span><div><h3>Apply online</h3><p>Apply to the Materials Science and Engineering M.Sc. or Ph.D. programme through the Graduate School's <a href="https://leebasvuru.eskisehir.edu.tr" target="_blank" rel="noopener">online application system</a> within the application dates.</p></div></li>
+        <li><span>3</span><div><h3>Interview and registration</h3><p>Shortlisted candidates are invited to an interview where the department holds one. Accepted candidates register on the dates in the academic calendar.</p></div></li>
+      </ol>
+      <p class="ug">Undergraduate students of the department who are interested in research can contact us directly about project work in the lab.</p>
+    </div>
+  </section>
+
+  <section class="band wash">
+    <div class="wrap">
+      <div class="sec-head"><h2>Deadlines</h2><p>{join.intake.term}. {status}</p></div>
+      <ol class="dates">
+        {steps.map((s) => <li class:list={{ past: s.past }}><time>{range(s)}</time><span>{s.label}</span></li>)}
+      </ol>
+      <p class="src">Source: <a href={join.intake.sourceUrl} target="_blank" rel="noopener">{join.intake.source}</a></p>
+    </div>
+  </section>
+
+  <section class="band">
+    <div class="wrap">
+      <div class="sec-head"><h2>Admission requirements</h2><p>Minimum conditions set by the Graduate School. The department may set higher scores for a given term.</p></div>
+      <div class="reqs">
+        {join.requirements.programs.map((p) => (
+          <section><h3>{p.name}</h3><ul>{p.items.map((i) => <li>{i}</li>)}</ul></section>
+        ))}
+      </div>
+      <div class="notes">
+        {join.requirements.notes.map((n) => <p>{n}</p>)}
+        <p class="src">Source: <a href={join.requirements.sourceUrl} target="_blank" rel="noopener">{join.requirements.source}</a></p>
+      </div>
+      <p class="links">{join.links.map((l) => <a class="textlink" href={l.href} target="_blank" rel="noopener">{l.label}</a>)}</p>
+    </div>
+  </section>
+</Layout>
+
+<style>
+  .steps { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 2rem; }
+  .steps li { display: grid; grid-template-columns: auto 1fr; gap: 1rem; border-top: 1px solid var(--ink); padding-top: 1.1rem; }
+  .steps span { font-family: var(--serif); font-size: 2rem; line-height: 1; color: var(--cobalt); }
+  .steps h3 { font-size: 1.2rem; margin-bottom: .4rem; }
+  .steps p { color: var(--graphite); margin: 0; }
+  .ug { margin-top: 2.5rem; color: var(--muted); max-width: 70ch; }
+
+  .dates { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--ink); }
+  .dates li { display: grid; grid-template-columns: minmax(0, 18rem) minmax(0, 1fr); gap: 1.5rem; padding: .85rem 0; border-bottom: 1px solid var(--hair); }
+  .dates li:first-child time { color: var(--cobalt); font-weight: 500; }
+  .dates time { font-variant-numeric: tabular-nums; color: var(--ink); }
+  .dates span { color: var(--graphite); }
+  .dates li.past { opacity: .5; }
+
+  .reqs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 2rem; }
+  .reqs section { border-top: 1px solid var(--ink); padding-top: 1rem; }
+  .reqs h3 { font-size: 1.2rem; margin-bottom: .6rem; }
+  .reqs ul { margin: 0; padding-left: 1.1rem; color: var(--graphite); }
+  .reqs li { margin: .35rem 0; font-size: .97rem; }
+  .notes { margin-top: 2rem; color: var(--muted); font-size: .93rem; max-width: 75ch; }
+  .notes p { margin: .3rem 0; }
+  .src { color: var(--muted); font-size: .88rem; margin-top: 1rem; }
+  .links { display: flex; flex-wrap: wrap; gap: .6rem 1.6rem; margin-top: 2rem; }
+
+  @media (max-width: 900px) { .steps, .reqs { grid-template-columns: 1fr; } .dates li { grid-template-columns: 1fr; gap: .2rem; } }
+</style>
