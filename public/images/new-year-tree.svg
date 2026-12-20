@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 400" width="600" height="400">
+  <rect width="600" height="400" fill="#f3f4f6"/>
+  <g fill="none" stroke="#16191d" stroke-width="2" stroke-linejoin="round" stroke-linecap="round">
+    <!-- floor -->
+    <path d="M150 340 H450"/>
+    <!-- trunk -->
+    <rect x="288" y="304" width="24" height="36" fill="#fff"/>
+    <!-- three tiers -->
+    <path d="M300 86 L360 170 H240 Z" fill="#fff"/>
+    <path d="M300 138 L384 238 H216 Z" fill="#fff"/>
+    <path d="M300 196 L412 304 H188 Z" fill="#fff"/>
+    <!-- garland -->
+    <path d="M262 160 q38 18 76 0" stroke="#2f45c5" stroke-width="1.5"/>
+    <path d="M236 224 q64 26 128 0" stroke="#2f45c5" stroke-width="1.5"/>
+    <path d="M206 290 q94 30 188 0" stroke="#2f45c5" stroke-width="1.5"/>
+    <!-- star -->
+    <path d="M300 58 l7 14 15 2 -11 10 3 15 -14 -8 -14 8 3 -15 -11 -10 15 -2 z" fill="#fff"/>
+    <!-- gifts -->
+    <rect x="196" y="310" width="40" height="30" fill="#fff"/>
+    <path d="M216 310 V340 M196 322 H236"/>
+    <rect x="360" y="316" width="46" height="24" fill="#fff"/>
+    <path d="M383 316 V340"/>
+  </g>
+  <!-- ornaments drawn as powder particles: spheres, hexagonal platelets, cubes -->
+  <g stroke="#16191d" stroke-width="1.5" stroke-linejoin="round">
+    <circle cx="282" cy="150" r="7" fill="#2f45c5"/>
+    <circle cx="324" cy="124" r="5" fill="#2f45c5"/>
+    <polygon points="268,214 276,209.4 284,214 284,223.2 276,227.8 268,223.2" fill="#fff"/>
+    <circle cx="318" cy="216" r="7" fill="#2f45c5"/>
+    <rect x="338" y="200" width="12" height="12" fill="#fff" transform="rotate(15 344 206)"/>
+    <circle cx="244" cy="276" r="7" fill="#2f45c5"/>
+    <polygon points="292,262 300,257.4 308,262 308,271.2 300,275.8 292,271.2" fill="#fff"/>
+    <circle cx="352" cy="270" r="6" fill="#2f45c5"/>
+    <rect x="372" y="280" width="12" height="12" fill="#fff" transform="rotate(-12 378 286)"/>
+    <circle cx="268" cy="292" r="5" fill="#fff"/>
+  </g>
+</svg>
