@@ -1,5 +1,23 @@
 [
  {
+  "title": "Getting ready for the new year",
+  "date": "20 December 2026",
+  "year": 2026,
+  "slug": "getting-ready-for-the-new-year",
+  "paragraphs": [
+   "The group decorated a New Year tree in the lab as we get ready to welcome 2027.",
+   "We wish everyone a happy, healthy and productive new year."
+  ],
+  "images": [
+   {
+    "src": "/images/new-year-tree.svg",
+    "w": 600,
+    "h": 400,
+    "alt": "Illustration of a New Year tree with ornaments drawn as powder particles"
+   }
+  ]
+ },
+ {
   "title": "Celebrating Prof. Suvacı's birthday in the lab",
   "date": "28 September 2026",
   "year": 2026,
