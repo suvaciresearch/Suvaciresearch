@@ -22,10 +22,10 @@ const isCountry = (n: string) => n === 'Iran' || n === 'Azerbaijan';
     {map.origins.map((c) => (
       <span class:list={['pt', place[c.name], { country: isCountry(c.name) }]} title={c.name} style={`left:${pct(c.xy[0], map.W)};top:${pct(c.xy[1], map.H)}`}><i></i>{isCountry(c.name) && <em>{c.name}</em>}</span>
     ))}
-    {map.countries.filter((c) => c.name === 'Türkiye').map((c) => <span class="pt country s label" style={`left:${pct(c.xy[0], map.W)};top:${pct(c.xy[1], map.H)}`}><em>{c.name}</em></span>)}
+    {map.countries.filter((c) => c.name === 'Türkiye').map((c) => <span class="pt country label" style={`left:${pct(c.xy[0], map.W)};top:${pct(c.xy[1], map.H)}`}><em>{c.name}</em></span>)}
     <span class="hub" style={`left:${pct(hx, map.W)};top:${pct(hy, map.H)}`}><b></b><em>Eskişehir</em></span>
   </div>
-  <figcaption>Members from Istanbul, Bursa, Denizli, Kahramanmaraş, Trabzon, Iran and Azerbaijan, working together in Eskişehir.</figcaption>
+  <figcaption>Researchers from across the region, brought together in one lab in Eskişehir.</figcaption>
 </figure>
 
 <style>
@@ -42,7 +42,7 @@ const isCountry = (n: string) => n === 'Iran' || n === 'Azerbaijan';
   .pt i { position: absolute; left: 0; top: 0; width: 7px; height: 7px; transform: translate(-50%, -50%); border-radius: 50%; background: var(--paper); border: 1.5px solid var(--cobalt); }
   .pt em, .hub em { text-shadow: 0 0 3px var(--paper), 0 0 3px var(--paper), 0 0 6px var(--paper); }
   .pt em { position: absolute; left: 0; top: 0; font-style: normal; font-size: .72rem; color: var(--graphite); white-space: nowrap; }
-  .pt.label em { color: var(--muted); }
+  .pt.country.label em { transform: translate(-50%, -50%); font-family: var(--serif); font-size: 1.25rem; letter-spacing: .08em; color: var(--ink); }
   .pt.country em { font-size: .8rem; letter-spacing: .04em; text-transform: none; color: var(--ink); }
   .pt.n em { transform: translate(-50%, calc(-100% - 6px)); }
   .pt.s em { transform: translate(-50%, 6px); }
@@ -56,10 +56,10 @@ const isCountry = (n: string) => n === 'Iran' || n === 'Azerbaijan';
   .hub b { width: 13px; height: 13px; background: var(--cobalt); box-shadow: 0 0 0 3px var(--paper); }
   .hub::before { content: ''; width: 13px; height: 13px; border: 1.5px solid var(--cobalt); animation: ring 2.6s ease-out 1.6s infinite; opacity: 0; }
   @keyframes ring { from { width: 13px; height: 13px; opacity: .9; } to { width: 60px; height: 60px; opacity: 0; } }
-  .hub em { position: absolute; right: 8px; top: -26px; font-style: normal; font-family: var(--serif); font-size: 1rem; color: var(--ink); white-space: nowrap; }
+  .hub em { position: absolute; right: 14px; top: -34px; font-style: normal; font-family: var(--serif); font-size: 1rem; color: var(--ink); white-space: nowrap; }
 
   figcaption { margin-top: .9rem; padding-top: .8rem; border-top: 1px solid var(--hair); font-size: .88rem; color: var(--muted); }
 
   @media (prefers-reduced-motion: reduce) { .arc { animation: none; stroke-dashoffset: 0; } .hub::before { animation: none; } }
-  @media (max-width: 560px) { .pt em { font-size: .58rem; } .pt.country em { font-size: .64rem; } .hub em { font-size: .8rem; } }
+  @media (max-width: 560px) { .pt em { font-size: .58rem; } .pt.country em { font-size: .64rem; } .pt.country.label em { font-size: .85rem; } .hub em { font-size: .8rem; } }
 </style>
