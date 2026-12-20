@@ -2,7 +2,6 @@
 import Layout from '../../layouts/Layout.astro';
 import PageHero from '../../components/PageHero.astro';
 import news from '../../data/news.json';
-import WorldNews from '../../components/WorldNews.astro';
 const items = [...news].sort((a, b) => b.year - a.year);
 ---
 <Layout title="News" description="Workshops, schools, events and activities of the Suvacı Research Group.">
@@ -12,7 +11,7 @@ const items = [...news].sort((a, b) => b.year - a.year);
       {items.map((n) => (
         <li>
           <a href={`/news/${n.slug}`}>
-            {n.images[0] && <img src={n.images[0].src} alt="" width={n.images[0].w} height={n.images[0].h} loading="lazy" />}
+            {n.images[0] && <img src={n.images[0].src} alt="" width={n.images[0].w} height={n.images[0].h} loading="lazy" style={(n.images[0] as any).pos ? `object-position:${(n.images[0] as any).pos}` : undefined} />}
             <div>
               <time>{n.date}</time>
               <h2>{n.title}</h2>
@@ -23,7 +22,6 @@ const items = [...news].sort((a, b) => b.year - a.year);
       ))}
     </ul>
   </section>
-  <WorldNews kind="estu" />
 </Layout>
 <style>
   .list { list-style: none; padding: 0; margin-top: 0; }
