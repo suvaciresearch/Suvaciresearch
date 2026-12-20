@@ -77,6 +77,10 @@
      "Phase identification and crystal structure"
     ],
     [
+     "X-ray fluorescence (XRF)",
+     "Elemental composition"
+    ],
+    [
      "Thermal analysis (TG–DTA)",
      "Mass change and thermal events on heating"
     ],
@@ -95,6 +99,14 @@
     [
      "Optical microscopy",
      "Microstructure and particle morphology"
+    ],
+    [
+     "Scanning electron microscopy (SEM)",
+     "Particle shape, size and microstructure"
+    ],
+    [
+     "Transmission electron microscopy (TEM)",
+     "Crystal structure and morphology at the nanoscale"
     ]
    ]
   },
@@ -112,19 +124,6 @@
     [
      "LCR meter",
      "Capacitance, dielectric constant and loss"
-    ]
-   ]
-  },
-  {
-   "group": "At the university",
-   "items": [
-    [
-     "Scanning electron microscopy (SEM)",
-     "Particle shape, size and microstructure"
-    ],
-    [
-     "BET surface area",
-     "Specific surface area of powders"
     ]
    ]
   }
