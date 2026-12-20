@@ -52,9 +52,32 @@ async function ecersEvents() {
   return items.sort((a, b) => a.key - b.key).slice(0, 5).map(({ key, ...c }) => c);
 }
 
+// Eskişehir Technical University sites (university and department) share one
+// page layout: each item is an <a class="estu-announcement-item ..."> with a
+// <time datetime="YYYY-MM-DD"> and the title in <strong>.
+const dec = (s) => ent(s.replace(/&#(\d+);/g, (_, n) => String.fromCharCode(+n)));
+async function estuItems(base, paths) {
+  const all = [];
+  for (const p of paths) {
+    const html = await getText(base + p);
+    for (const m of html.matchAll(/<a class="estu-announcement-item[^"]*" href="([^"]+)">\s*<time datetime="([\d-]+)">[\s\S]*?<span class="estu-announcement-item__body">\s*<strong>([\s\S]*?)<\/strong>/g)) {
+      all.push({ title: dec(m[3]), link: new URL(m[1], base).href, date: new Date(m[2] + 'T12:00:00Z').toISOString() });
+    }
+  }
+  const seen = new Set();
+  const items = all.filter((i) => !seen.has(i.link) && seen.add(i.link)).sort((a, b) => b.date.localeCompare(a.date));
+  if (!items.length) throw new Error('no items found');
+  return items.slice(0, 5);
+}
+
 const sources = {};
 for (const src of site.newsSources) {
   try {
+    if (src.type === 'estu') {
+      sources[src.id] = await estuItems(src.home, src.paths);
+      console.log(`${src.id}: ${sources[src.id].length} items`);
+      continue;
+    }
     if (src.type === 'ecers-news' || src.type === 'ecers-events') {
       sources[src.id] = src.type === 'ecers-news' ? await ecersNews() : await ecersEvents();
       console.log(`${src.id}: ${sources[src.id].length} items`);
