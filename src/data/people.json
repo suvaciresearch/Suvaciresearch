@@ -3,6 +3,7 @@
   "name": "Prof. Dr. Ender Suvacı",
   "role": "Head of the Group",
   "title": "Professor of Materials Science · Eskişehir Technical University",
+  "summary": "Ender Suvacı is a Professor of Materials Science at Eskişehir Technical University, where he leads research on powder technology and powder design.",
   "photo": {
    "src": "/images/ender-suvaci.webp",
    "w": 900,
@@ -73,6 +74,22 @@
     {
      "label": "LinkedIn",
      "href": "https://www.linkedin.com/in/morteza-nourani-b08197169/"
+    }
+   ]
+  },
+  {
+   "name": "Elifsu Serap Pamuk",
+   "role": "B.Sc. Student",
+   "photo": {
+    "src": "/images/elifsu-serap-pamuk.webp",
+    "w": 635,
+    "h": 909
+   },
+   "bio": "Elifsu Serap Pamuk is a second-year undergraduate student in Materials Science and Engineering, with a double major in Chemistry, at Eskişehir Technical University.",
+   "links": [
+    {
+     "label": "LinkedIn",
+     "href": "https://www.linkedin.com/in/elifsu-serap-pamuk-452601314"
     }
    ]
   }
