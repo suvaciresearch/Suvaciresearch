@@ -120,23 +120,6 @@
   "year": 2023
  },
  {
-  "title": "“My Environment, My World!” Environmental Cleaning Activity",
-  "date": "10 June 2022",
-  "paragraphs": [
-   "An environmental cleaning event was held at Eskişehir Technical University Iki Eylül Campus within the scope of Climate Change Adaptation Year and 5 June World Environment Day. A total of 600 kg of waste was collected by the participants in the environmental cleaning activity. Approximately 150 kg of these wastes were collected as mixed packaging (glass, metal, plastic and paper) waste, and these wastes were sent to the licensed recycling facility and environmental benefits were provided within the scope of preventing 15 kg of greenhouse gas, saving 520 kwh of energy, saving 40 kg of raw materials and saving approximately 120 litres of oil.",
-   "Sakhavat Dadashov, our doctoral student from our research team, also participated in the event and won the first prize by collecting the most waste among the competitors and showed our respect for nature."
-  ],
-  "images": [
-   {
-    "src": "/images/8k7a3203.webp",
-    "w": 1400,
-    "h": 934
-   }
-  ],
-  "slug": "my-environment-my-world-environmental-cleaning-activity",
-  "year": 2022
- },
- {
   "title": "2nd NANOSIS Workshop",
   "date": "3 May 2023",
   "paragraphs": [
@@ -163,6 +146,23 @@
   ],
   "slug": "2nd-nanosis-workshop",
   "year": 2023
+ },
+ {
+  "title": "“My Environment, My World!” Environmental Cleaning Activity",
+  "date": "10 June 2022",
+  "paragraphs": [
+   "An environmental cleaning event was held at Eskişehir Technical University Iki Eylül Campus within the scope of Climate Change Adaptation Year and 5 June World Environment Day. A total of 600 kg of waste was collected by the participants in the environmental cleaning activity. Approximately 150 kg of these wastes were collected as mixed packaging (glass, metal, plastic and paper) waste, and these wastes were sent to the licensed recycling facility and environmental benefits were provided within the scope of preventing 15 kg of greenhouse gas, saving 520 kwh of energy, saving 40 kg of raw materials and saving approximately 120 litres of oil.",
+   "Sakhavat Dadashov, our doctoral student from our research team, also participated in the event and won the first prize by collecting the most waste among the competitors and showed our respect for nature."
+  ],
+  "images": [
+   {
+    "src": "/images/8k7a3203.webp",
+    "w": 1400,
+    "h": 934
+   }
+  ],
+  "slug": "my-environment-my-world-environmental-cleaning-activity",
+  "year": 2022
  },
  {
   "title": "MatSE-C at Eskişehir Technical University",
