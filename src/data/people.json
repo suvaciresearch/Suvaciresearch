@@ -104,7 +104,8 @@
   },
   {
    "name": "Yeliz Köse",
-   "role": "Collaborator",
+   "role": "Assistant Professor, Bilecik Şeyh Edebali University",
+   "collaborator": true,
    "photo": {
     "src": "/images/yeliz-kose.webp",
     "w": 378,
