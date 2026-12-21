@@ -9,7 +9,6 @@ const phd = members.filter((m) => m.role.startsWith('Ph.D'));
 const msc = members.filter((m) => m.role.startsWith('M.Sc'));
 const bsc = members.filter((m) => m.role.startsWith('B.Sc'));
 const collab = members.filter((m) => m.role.startsWith('Collaborator'));
-const showLink = (where: string) => (collab.length > 0 ? where === 'collab' : bsc.length > 0 ? where === 'bsc' : where === 'msc');
 ---
 <Layout title="People" description="Members of the Suvacı Research Group at Eskişehir Technical University.">
   <PageHero title="People" lede="The Suvacı Research Group at the Department of Materials Science and Engineering, Eskişehir Technical University.">
@@ -33,36 +32,35 @@ const showLink = (where: string) => (collab.length > 0 ? where === 'collab' : bs
     </div>
   </section>
 
-  <section class="band wash">
+  {collab.length > 0 && (
+    <section class="band wash">
+      <div class="wrap">
+        <div class="sec-head"><h2>Collaborators</h2><p>Researchers who continue to work with the group. Select a name to read more.</p></div>
+        <PersonGrid people={collab} label="Collaborators" />
+      </div>
+    </section>
+  )}
+
+  <section class="band">
     <div class="wrap">
       <div class="sec-head"><h2>Ph.D. students</h2><p>Select a name to read more.</p></div>
       <PersonGrid people={phd} label="Ph.D. students" />
     </div>
   </section>
 
-  <section class="band">
+  <section class="band wash">
     <div class="wrap">
       <div class="sec-head"><h2>M.Sc. students</h2><p>Select a name to read more.</p></div>
       <PersonGrid people={msc} label="M.Sc. students" />
-      {showLink('msc') && <p class="alumni-link"><a class="textlink" href="/alumni">Former members and theses</a></p>}
+      {bsc.length === 0 && <p class="alumni-link"><a class="textlink" href="/alumni">Former members and theses</a></p>}
     </div>
   </section>
 
   {bsc.length > 0 && (
-    <section class="band wash">
+    <section class="band">
       <div class="wrap">
         <div class="sec-head"><h2>B.Sc. students</h2><p>Select a name to read more.</p></div>
         <PersonGrid people={bsc} label="B.Sc. students" />
-        {showLink('bsc') && <p class="alumni-link"><a class="textlink" href="/alumni">Former members and theses</a></p>}
-      </div>
-    </section>
-  )}
-
-  {collab.length > 0 && (
-    <section class={bsc.length > 0 ? 'band' : 'band wash'}>
-      <div class="wrap">
-        <div class="sec-head"><h2>Collaborators</h2><p>Researchers who continue to work with the group.</p></div>
-        <PersonGrid people={collab} label="Collaborators" />
         <p class="alumni-link"><a class="textlink" href="/alumni">Former members and theses</a></p>
       </div>
     </section>
