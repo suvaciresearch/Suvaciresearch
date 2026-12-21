@@ -55,7 +55,11 @@
   {
    "name": "Onur Özgür Erkarslan",
    "role": "M.Sc. Student",
-   "initials": "OÖE",
+   "photo": {
+    "src": "/images/onur-ozgur-erkarslan.webp",
+    "w": 640,
+    "h": 800
+   },
    "bio": "Onur Özgür Erkarslan is an M.Sc. student in the Department of Materials Science and Engineering at Eskişehir Technical University. He received his B.Sc. degree in Materials Science and Engineering.",
    "interests": "Batteries and electroceramics.",
    "links": [
