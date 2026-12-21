@@ -1,6 +1,13 @@
 {
  "phd": [
   {
+   "name": "Yeliz Köse",
+   "title": "Tasarlanmış ZnO Tozların Kitosan/Polivinil Alkol Biyobozunur Polimerlerin Yapısına ve Özelliklerine Etkilerinin İncelenmesi",
+   "date": "2022",
+   "year": 2022,
+   "profile": "https://avesis.bilecik.edu.tr/yeliz.kose"
+  },
+  {
    "name": "Yasemin Çelik",
    "title": "Production of graphene-based materials and their potential applications",
    "date": "February 2015",
@@ -130,6 +137,20 @@
   }
  ],
  "former": [
+  {
+   "name": "Yeliz Köse",
+   "role": "Ph.D. Graduate and Collaborator",
+   "paragraphs": [
+    "Yeliz Köse received her B.Sc. degree in Metallurgical and Materials Engineering from Istanbul University and her M.Sc. degree in Materials Engineering from Istanbul Technical University. She completed her Ph.D. in Materials Science and Engineering at Eskişehir Technical University in 2022 under the supervision of Prof. Dr. Ender Suvacı, with a thesis on the effects of designed ZnO powders on the structure and properties of chitosan/polyvinyl alcohol biodegradable polymers.",
+    "She is now an Assistant Professor in the Department of Metallurgical and Materials Engineering at Bilecik Şeyh Edebali University, and continues to collaborate with the group. Her research covers ceramic materials, composites, biomaterials, nanomaterials and materials characterization."
+   ],
+   "links": [
+    {
+     "label": "AVESİS",
+     "href": "https://avesis.bilecik.edu.tr/yeliz.kose"
+    }
+   ]
+  },
   {
    "name": "Sakhavat Dadashov",
    "role": "Former Ph.D. Researcher",
