@@ -101,6 +101,23 @@
      "href": "https://www.linkedin.com/in/elifsu-serap-pamuk-452601314"
     }
    ]
+  },
+  {
+   "name": "Yeliz Köse",
+   "role": "Collaborator",
+   "photo": {
+    "src": "/images/yeliz-kose.webp",
+    "w": 378,
+    "h": 474
+   },
+   "bio": "Yeliz Köse is an Assistant Professor in the Department of Metallurgical and Materials Engineering at Bilecik Şeyh Edebali University. She completed her Ph.D. in Materials Science and Engineering at Eskişehir Technical University in 2022 under the supervision of Prof. Dr. Ender Suvacı, and continues to collaborate with the group.",
+   "interests": "Ceramic materials, composites, biomaterials, nanomaterials and materials characterization.",
+   "links": [
+    {
+     "label": "AVESİS",
+     "href": "https://avesis.bilecik.edu.tr/yeliz.kose"
+    }
+   ]
   }
  ]
 }
