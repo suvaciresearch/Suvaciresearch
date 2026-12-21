@@ -1,0 +1,310 @@
+# Content editor for suvaciresearch.com (Pages CMS: https://app.pagescms.org)
+# Each save commits to main; the site rebuilds itself in about two minutes.
+# Image width/height, news year/slug and news order are filled in at build time
+# by scripts/prepare-data.mjs, so they are hidden here.
+
+media:
+  input: public/images
+  output: /images
+
+content:
+  - name: news
+    label: News
+    type: file
+    path: src/data/news.json
+    list: true
+    fields:
+      - name: title
+        label: Title
+        type: string
+        required: true
+      - name: date
+        label: Date
+        type: string
+        description: "Written like 20 December 2026. The list is sorted by this date automatically."
+        required: true
+      - name: year
+        type: number
+        hidden: true
+      - name: slug
+        type: string
+        hidden: true
+      - name: paragraphs
+        label: Text
+        type: text
+        list: true
+        description: "One box per paragraph."
+      - name: images
+        label: Photos
+        type: object
+        list:
+          collapsible: { collapsed: true, summary: "{alt}" }
+        fields:
+          - name: src
+            label: Photo
+            type: image
+          - name: alt
+            label: Short description of the photo
+            type: string
+          - name: pos
+            label: Crop focus in the news list (optional)
+            type: string
+            description: "Leave empty, or e.g. 50% 30% to move the visible part up."
+          - name: w
+            type: number
+            hidden: true
+          - name: h
+            type: number
+            hidden: true
+
+  - name: people
+    label: People
+    type: file
+    path: src/data/people.json
+    fields:
+      - name: head
+        label: Group leader
+        type: object
+        fields:
+          - { name: name, label: Name, type: string }
+          - { name: role, label: Role, type: string }
+          - { name: title, label: Title line, type: string }
+          - { name: summary, label: Short introduction, type: text }
+          - name: photo
+            label: Photo
+            type: object
+            fields:
+              - { name: src, label: Photo, type: image }
+              - { name: w, type: number, hidden: true }
+              - { name: h, type: number, hidden: true }
+          - { name: bio, label: Full biography (Read more), type: text, list: true }
+          - name: links
+            label: Links
+            type: object
+            list: true
+            fields:
+              - { name: label, label: Label, type: string }
+              - { name: href, label: Address, type: string }
+      - name: members
+        label: Members
+        description: "The role decides the section: start it with Ph.D., M.Sc. or B.Sc. Drag to reorder."
+        type: object
+        list:
+          collapsible: { collapsed: true, summary: "{name} ({role})" }
+        fields:
+          - { name: name, label: Name, type: string, required: true }
+          - { name: role, label: Role, type: string, description: "e.g. Ph.D. Student, M.Sc. Student, B.Sc. Student" }
+          - { name: collaborator, label: Show under Associated faculty, type: boolean }
+          - name: photo
+            label: Photo (portrait, about 4:5)
+            type: object
+            fields:
+              - { name: src, label: Photo, type: image }
+              - { name: w, type: number, hidden: true }
+              - { name: h, type: number, hidden: true }
+          - { name: initials, label: Initials (shown when there is no photo), type: string }
+          - { name: bio, label: Biography, type: text }
+          - { name: interests, label: Research interests, type: string }
+          - name: links
+            label: Links
+            type: object
+            list: true
+            fields:
+              - { name: label, label: Label, type: string }
+              - { name: href, label: Address, type: string }
+
+  - name: alumni
+    label: Alumni
+    type: file
+    path: src/data/alumni.json
+    fields:
+      - name: phd
+        label: Ph.D. theses (newest first)
+        type: object
+        list:
+          collapsible: { collapsed: true, summary: "{year} {name}" }
+        fields:
+          - { name: name, label: Name, type: string }
+          - { name: title, label: Thesis title, type: string }
+          - { name: date, label: Date, type: string }
+          - { name: year, label: Year, type: number }
+          - { name: profile, label: Profile link (optional), type: string }
+      - name: msc
+        label: M.Sc. theses (newest first)
+        type: object
+        list:
+          collapsible: { collapsed: true, summary: "{year} {name}" }
+        fields:
+          - { name: name, label: Name, type: string }
+          - { name: title, label: Thesis title, type: string }
+          - { name: date, label: Date, type: string }
+          - { name: year, label: Year, type: number }
+          - { name: profile, label: Profile link (optional), type: string }
+      - name: former
+        label: Recent researchers
+        type: object
+        list:
+          collapsible: { collapsed: true, summary: "{name}" }
+        fields:
+          - { name: name, label: Name, type: string }
+          - { name: role, label: Role, type: string }
+          - name: photo
+            label: Photo
+            type: object
+            fields:
+              - { name: src, label: Photo, type: image }
+              - { name: w, type: number, hidden: true }
+              - { name: h, type: number, hidden: true }
+          - { name: paragraphs, label: Biography, type: text, list: true }
+          - name: links
+            label: Links
+            type: object
+            list: true
+            fields:
+              - { name: label, label: Label, type: string }
+              - { name: href, label: Address, type: string }
+      - name: bsc
+        label: Undergraduate researchers
+        type: object
+        list:
+          collapsible: { collapsed: true, summary: "{name}" }
+        fields:
+          - { name: name, label: Name, type: string }
+          - { name: year, label: Year (optional), type: number }
+      - name: photos
+        label: Group photos
+        type: object
+        list: true
+        fields:
+          - { name: src, label: Photo, type: image }
+          - { name: w, type: number, hidden: true }
+          - { name: h, type: number, hidden: true }
+
+  - name: awards
+    label: Awards
+    type: file
+    path: src/data/awards.json
+    fields:
+      - name: image
+        label: Page image
+        type: object
+        fields:
+          - { name: src, label: Photo, type: image }
+          - { name: w, type: number, hidden: true }
+          - { name: h, type: number, hidden: true }
+      - name: groups
+        label: Award groups
+        type: object
+        list:
+          collapsible: { collapsed: true, summary: "{category}" }
+        fields:
+          - { name: category, label: Category, type: string }
+          - { name: description, label: Description, type: text }
+          - name: items
+            label: Awards
+            type: object
+            list:
+              collapsible: { collapsed: true, summary: "{year} {title}" }
+            fields:
+              - { name: year, label: Year, type: string }
+              - { name: title, label: Award, type: text }
+
+  - name: publications
+    label: Publications
+    type: file
+    path: src/data/publications.json
+    fields:
+      - name: databases
+        label: Profile databases
+        type: object
+        list: true
+        fields:
+          - { name: name, label: Name, type: string }
+          - { name: desc, label: Description, type: string }
+          - { name: href, label: Address, type: string }
+      - name: lists
+        label: Publication lists
+        type: object
+        fields:
+          - name: Articles
+            label: Articles (newest first)
+            type: object
+            list:
+              collapsible: { collapsed: true, summary: "{year} {text}" }
+            fields:
+              - { name: text, label: Full reference, type: text }
+              - { name: year, label: Year, type: number }
+              - { name: link, label: DOI or link, type: string }
+          - name: Proceedings
+            label: Conference proceedings (newest first)
+            type: object
+            list:
+              collapsible: { collapsed: true, summary: "{year} {text}" }
+            fields:
+              - { name: text, label: Full reference, type: text }
+              - { name: year, label: Year, type: number }
+              - { name: place, label: City and country, type: string, description: "Used for the globe, e.g. Lyon, France" }
+          - name: Patents
+            label: Patents (title only)
+            type: object
+            list:
+              collapsible: { collapsed: true, summary: "{year} {text}" }
+            fields:
+              - { name: year, label: Year, type: number }
+              - { name: text, label: Title, type: text }
+              - { name: link, label: Link (optional), type: string }
+
+  - name: courses
+    label: Teaching
+    type: file
+    path: src/data/courses.json
+    list: true
+    fields:
+      - { name: code, label: Course code, type: string }
+      - { name: name, label: Course name, type: string }
+      - { name: term, label: Term, type: string }
+      - { name: notes, label: Notes, type: text }
+
+  - name: join
+    label: Join us
+    type: file
+    path: src/data/join.json
+    fields:
+      - name: intake
+        label: Admission calendar
+        type: object
+        fields:
+          - { name: term, label: Term, type: string }
+          - { name: source, label: Source name, type: string }
+          - { name: sourceUrl, label: Source link, type: string }
+          - name: steps
+            label: Steps
+            type: object
+            list:
+              collapsible: { collapsed: true, summary: "{label}" }
+            fields:
+              - { name: label, label: Step, type: string }
+              - { name: from, label: From (YYYY-MM-DD), type: string }
+              - { name: to, label: To (YYYY-MM-DD), type: string }
+      - name: requirements
+        label: Admission requirements
+        type: object
+        fields:
+          - { name: source, label: Source name, type: string }
+          - { name: sourceUrl, label: Source link, type: string }
+          - name: programs
+            label: Programmes
+            type: object
+            list:
+              collapsible: { collapsed: true, summary: "{name}" }
+            fields:
+              - { name: name, label: Programme, type: string }
+              - { name: items, label: Requirements, type: text, list: true }
+          - { name: notes, label: Notes, type: text, list: true }
+      - name: links
+        label: Useful links
+        type: object
+        list: true
+        fields:
+          - { name: label, label: Label, type: string }
+          - { name: href, label: Address, type: string }
