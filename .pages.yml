@@ -263,7 +263,7 @@ content:
       - { name: code, label: Course code, type: string }
       - { name: name, label: Course name, type: string }
       - { name: term, label: Term, type: string }
-      - { name: notes, label: Notes, type: text }
+      - { name: notes, label: Lecture notes link, type: string }
 
   - name: join
     label: Join us
