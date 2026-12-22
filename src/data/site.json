@@ -4,6 +4,9 @@
  "tagline": "Powder Technology and Powder Design",
  "description": "The Suvacı Research Group at Eskişehir Technical University designs powders: controlling particle size, shape and surface chemistry to engineer advanced ceramics and functional materials.",
  "affiliation": "Department of Materials Science and Engineering, Eskişehir Technical University",
+ "analytics": {
+  "ga4": ""
+ },
  "nav": [
   {
    "label": "Research",
