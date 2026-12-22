@@ -20,13 +20,20 @@ const gaId = (site as any).analytics?.ga4 ?? '';
         var box = document.getElementById('consent');
         function load() {
           if (window.__gaLoaded) return; window.__gaLoaded = true;
-          var s = document.createElement('script');
-          s.async = true; s.src = 'https://www.googletagmanager.com/gtag/js?id=' + gaId;
-          document.head.appendChild(s);
           window.dataLayer = window.dataLayer || [];
           window.gtag = function () { dataLayer.push(arguments); };
+          gtag('set', { allow_google_signals: false, allow_ad_personalization_signals: false });
           gtag('js', new Date());
-          gtag('config', gaId, { allow_google_signals: false, allow_ad_personalization_signals: false });
+          var s = document.createElement('script');
+          s.async = true;
+          if (gaId.indexOf('GTM-') === 0) {
+            // Google tag created by Analytics setup: its container holds the GA4 settings.
+            s.src = 'https://www.googletagmanager.com/gtm.js?id=' + gaId;
+          } else {
+            s.src = 'https://www.googletagmanager.com/gtag/js?id=' + gaId;
+            gtag('config', gaId);
+          }
+          document.head.appendChild(s);
         }
         var choice = null;
         try { choice = localStorage.getItem(KEY); } catch (e) {}
