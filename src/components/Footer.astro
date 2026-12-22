@@ -18,7 +18,7 @@ import site from '../data/site.json';
       <p class="pages">{[...site.nav, { label: 'Alumni', href: '/alumni' }].map((n) => <a href={n.href}>{n.label}</a>)}</p>
     </div>
   </div>
-  <div class="wrap base">© {new Date().getFullYear()} Suvacı Research Group, Eskişehir Technical University</div>
+  <div class="wrap base">© {new Date().getFullYear()} Suvacı Research Group, Eskişehir Technical University<span class="legal"><a href="/privacy">Privacy</a>{(site as any).analytics?.ga4 && <a href="#" data-cookie-settings>Cookie settings</a>}</span></div>
 </footer>
 
 <style>
@@ -32,5 +32,8 @@ import site from '../data/site.json';
   .pages { display: flex; flex-wrap: wrap; gap: .3rem 1rem; }
   a { color: var(--ink); text-decoration: none; }
   a:hover { color: var(--cobalt); }
+  .base .legal { float: right; display: inline-flex; gap: 1.2rem; }
+  .base .legal a { color: inherit; }
+  @media (max-width: 640px) { .base .legal { float: none; display: flex; margin-top: .6rem; } }
   .base { margin-top: 3rem; padding-top: 1.2rem; border-top: 1px solid var(--hair); color: var(--muted); font-size: .85rem; }
 </style>
