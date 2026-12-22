@@ -1,0 +1,25 @@
+---
+import Layout from '../layouts/Layout.astro';
+import PageHero from '../components/PageHero.astro';
+import site from '../data/site.json';
+---
+<Layout title="Privacy" description="How the Suvacı Research Group website counts visits and uses cookies.">
+  <PageHero title="Privacy" lede="This website collects only what helps us see how many people read it and which pages they find useful." />
+  <section class="band">
+    <div class="wrap prose">
+      <h2>Visit counts without cookies</h2>
+      <p>Every visit is counted by GoatCounter, which sets no cookies and stores no personal data such as your IP address. It records the page, the referring site, the browser type and an approximate location (country and region).</p>
+      <h2>Google Analytics, only with your permission</h2>
+      <p>If you accept cookies in the banner, Google Analytics is loaded as well. It sets cookies to recognise repeat visits and estimates your city from your IP address. We see only totals, never individual IP addresses. Advertising features are turned off. If you decline, Google Analytics is not loaded at all.</p>
+      <p>You can change your choice at any time: <a href="#" data-cookie-settings>open cookie settings</a>.</p>
+      <h2>Questions</h2>
+      <p>Write to <a href={`mailto:${site.contact.email}`}>{site.contact.email}</a>.</p>
+    </div>
+  </section>
+</Layout>
+<style>
+  .prose { max-width: 44rem; }
+  .prose h2 { margin: 2rem 0 .6rem; }
+  .prose h2:first-child { margin-top: 0; }
+  .prose p { margin: 0 0 1rem; }
+</style>
