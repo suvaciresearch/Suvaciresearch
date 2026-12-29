@@ -9,13 +9,16 @@ const arc = (x: number, y: number) => {
   return `M${x} ${y} Q${mx.toFixed(1)} ${(my - d * 0.45).toFixed(1)} ${hx} ${hy}`;
 };
 // where each label sits relative to its dot, so neighbours don't collide
-const place: Record<string, string> = { Istanbul: 'nw', Bursa: 'w', Denizli: 'sw', 'Kahramanmaraş': 's', Trabzon: 'n', Iran: 's', Azerbaijan: 'e' };
-const isCountry = (n: string) => n === 'Iran' || n === 'Azerbaijan';
+const place: Record<string, string> = { Iran: 's', Azerbaijan: 'e', Germany: 'n', Slovenia: 's', Nigeria: 's' };
+const countryNames = new Set(['Iran', 'Azerbaijan', 'Germany', 'Slovenia', 'Nigeria']);
+const isCountry = (n: string) => countryNames.has(n);
+const names = map.origins.map((c) => c.name).join(', ');
 ---
 <figure class="origins">
-  <div class="canvas">
-    <svg viewBox={`0 0 ${map.W} ${map.H}`} role="img" aria-label="World map with lines from Istanbul, Bursa, Denizli, Kahramanmaraş, Trabzon, Iran and Azerbaijan meeting in Eskişehir">
+  <div class="canvas" style={`aspect-ratio: ${map.W} / ${map.H}`}>
+    <svg viewBox={`0 0 ${map.W} ${map.H}`} role="img" aria-label={`Map with lines from ${names} meeting in Eskişehir`}>
       <path class="land" d={map.others} />
+      <path class="home" d={map.highlight} />
       <path class="home" d={map.home} />
       {map.origins.map((c, i) => <path class="arc" d={arc(c.xy[0], c.xy[1])} style={`--i:${i}`} pathLength="1" />)}
     </svg>
@@ -25,13 +28,13 @@ const isCountry = (n: string) => n === 'Iran' || n === 'Azerbaijan';
     {map.countries.filter((c) => c.name === 'Türkiye').map((c) => <span class="pt country label" style={`left:${pct(c.xy[0], map.W)};top:${pct(c.xy[1], map.H)}`}><em>{c.name}</em></span>)}
     <span class="hub" style={`left:${pct(hx, map.W)};top:${pct(hy, map.H)}`}><b></b><em>Eskişehir</em></span>
   </div>
-  <figcaption>Researchers from across the region, brought together in one lab in Eskişehir.</figcaption>
+  <figcaption>Researchers from Türkiye and abroad, brought together in one lab in Eskişehir.</figcaption>
 </figure>
 
 <style>
   .origins { margin: 0; }
-  .canvas { position: relative; aspect-ratio: 900 / 400; }
-  svg { -webkit-mask-image: radial-gradient(ellipse 70% 75% at 50% 50%, #000 55%, transparent 100%); mask-image: radial-gradient(ellipse 70% 75% at 50% 50%, #000 55%, transparent 100%); }
+  .canvas { position: relative; }
+  svg { -webkit-mask-image: radial-gradient(ellipse 80% 80% at 50% 50%, #000 68%, transparent 100%); mask-image: radial-gradient(ellipse 80% 80% at 50% 50%, #000 68%, transparent 100%); }
   svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
   .land { fill: var(--land); stroke: var(--paper); stroke-width: .8; }
   .home { fill: var(--tr); stroke: var(--graphite); stroke-width: .9; stroke-linejoin: round; }
